@@ -79,6 +79,7 @@ Status: Completed
 - PostgreSQL integration tests: 104
 - Total: 373
 
+
 ### Next Phase
 
 Phase 5 - Banking Account and Beneficiary Management
@@ -118,7 +119,16 @@ Account repository queries, ownership-aware
 retrieval and optional row-level locking have
 been implemented.
 
-- [ ] 5.5 Account service and ownership validation
+### Step 5.5 Verification
+
+- Unit and API tests: 315
+- PostgreSQL integration tests: 138
+- Total: 453
+
+Account business logic, ownership enforcement,
+balance retrieval and transaction management
+have been implemented.
+
 - [ ] 5.6 Account REST API endpoints
 - [ ] 5.7 Beneficiary schemas
 - [ ] 5.8 Beneficiary repository
@@ -126,9 +136,3 @@ been implemented.
 - [ ] 5.10 Beneficiary REST API endpoints
 - [ ] 5.11 Integration and authorization testing
 - [ ] 5.12 Final verification and documentation
-
-### Starting Test Count
-
-- Unit and API tests: 269
-- PostgreSQL integration tests: 104
-- Total: 373

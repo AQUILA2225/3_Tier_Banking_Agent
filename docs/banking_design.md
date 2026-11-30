@@ -287,3 +287,57 @@ authenticated customer identity.
 
 Concurrent row-locking behavior will be tested
 during future transaction implementation.
+
+## Account Service
+
+### Module
+
+- app/services/account_service.py
+
+### Service Methods
+
+- list_accounts()
+- get_account()
+- get_balance()
+- _get_owned_account()
+
+### Implemented Features
+
+- Customer-specific account listing.
+- Individual account retrieval.
+- Account balance retrieval.
+- Centralized resource ownership validation.
+- Pydantic response serialization.
+- Explicit transaction boundaries.
+- Automatic rollback on exceptions.
+
+### Security Rules
+
+- Customers can retrieve only their own accounts.
+- Missing and foreign accounts return identical
+  404 error responses.
+- Account balances remain read-only.
+- Internal ORM fields are excluded from responses.
+- Active, frozen and closed accounts are visible
+  to their respective owners.
+- API endpoints must derive the user ID from
+  the authenticated customer identity.
+
+### Transaction Management
+
+Public service methods manage their own transactions.
+
+Services require a database session without an
+existing active transaction.
+
+Authentication and business sessions remain separate.
+
+### Testing
+
+- 13 PostgreSQL service integration tests.
+- Account listing and retrieval tests.
+- Balance retrieval tests.
+- Cross-customer access rejection tests.
+- Secure serialization tests.
+- Transaction cleanup tests.
+- Balance preservation tests.
