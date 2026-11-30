@@ -129,7 +129,15 @@ Account business logic, ownership enforcement,
 balance retrieval and transaction management
 have been implemented.
 
-- [ ] 5.6 Account REST API endpoints
+### Step 5.6 Verification
+
+- Unit and API tests: 336
+- PostgreSQL integration tests: 138
+- Total: 474
+
+Secure account listing, account details and
+balance retrieval APIs have been implemented.
+
 - [ ] 5.7 Beneficiary schemas
 - [ ] 5.8 Beneficiary repository
 - [ ] 5.9 Beneficiary service and business rules

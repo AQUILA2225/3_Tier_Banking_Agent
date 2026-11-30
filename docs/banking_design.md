@@ -341,3 +341,50 @@ Authentication and business sessions remain separate.
 - Secure serialization tests.
 - Transaction cleanup tests.
 - Balance preservation tests.
+
+## Account REST API Endpoints
+
+### Module
+
+- app/api/v1/endpoints/accounts.py
+
+### Endpoints
+
+- GET /api/v1/accounts
+- GET /api/v1/accounts/{account_id}
+- GET /api/v1/accounts/{account_id}/balance
+
+### Implemented Features
+
+- JWT authentication.
+- ACCOUNT_READ permission enforcement.
+- Authenticated customer identity extraction.
+- Customer-specific account retrieval.
+- Resource ownership validation through services.
+- UUID path parameter validation.
+- Pydantic response serialization.
+- Decimal-preserving balance responses.
+- Cache protection for successful and error responses.
+- Swagger UI documentation.
+
+### Security Rules
+
+- Customer identity is derived from authentication.
+- Reviewers and administrators cannot access
+  customer account endpoints.
+- Missing and foreign accounts return HTTP 404.
+- Account responses must not be cached.
+- Internal exception details must not be exposed.
+- Account balances remain read-only.
+
+### Testing
+
+- 21 account API tests.
+- Authentication and permission enforcement.
+- UUID validation.
+- Service error response handling.
+- Customer identity manipulation protection.
+- Response cache protection.
+
+Full API-to-database integration testing is
+scheduled for Step 5.11.

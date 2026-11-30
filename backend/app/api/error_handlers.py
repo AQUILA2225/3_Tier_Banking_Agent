@@ -25,18 +25,22 @@ def protect_auth_error_response(
     response: JSONResponse
 ) -> JSONResponse:
 
-    auth_path = f"{settings.api_v1_prefix}/auth"
+    protected_paths = (
+        f"{settings.api_v1_prefix}/auth",
+        f"{settings.api_v1_prefix}/accounts"
+    )
 
     path = request.url.path
 
-    if path == auth_path or path.startswith(
-        f"{auth_path}/"
+    if any(
+        path == prefix
+        or path.startswith(f"{prefix}/")
+        for prefix in protected_paths
     ):
 
         disable_auth_caching(response)
 
     return response
-
 
 # --------------------------------------------------
 # Common error response builder
