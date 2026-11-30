@@ -187,3 +187,47 @@ connections during a single request.
 
 Database connection pool capacity must be reviewed
 before production deployment.
+
+## Banking Account Schemas
+
+### Module
+
+- app/schemas/account.py
+
+### Implemented Schemas
+
+- AccountBaseResponse
+- AccountResponse
+- AccountBalanceResponse
+- AccountListResponse
+
+### Reusable Field Types
+
+- MoneyAmount
+- AccountNumber
+- CurrencyCode
+
+### Validation Rules
+
+- Non-negative monetary values.
+- Maximum monetary precision of 18 digits.
+- Maximum of two decimal places.
+- Decimal normalization to two decimal places.
+- Floating-point and boolean balance rejection.
+- Non-finite monetary value rejection.
+- Numeric account numbers up to 20 characters.
+- INR currency validation.
+- Account type and status enum validation.
+- UUID account identifiers.
+
+### Security Features
+
+- Explicit response field allowlisting.
+- Internal user relationship exclusion.
+- Immutable response fields.
+- Immutable account collections.
+- Decimal-preserving JSON serialization.
+
+### Testing
+
+- 40 account schema unit tests.
