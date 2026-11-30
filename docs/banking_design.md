@@ -231,3 +231,59 @@ before production deployment.
 ### Testing
 
 - 40 account schema unit tests.
+
+## Account Repository
+
+### Module
+
+- app/repositories/account_repository.py
+
+### Repository Methods
+
+- get_by_id()
+- get_by_account_number()
+- list_by_user_id()
+- get_by_id_and_user_id()
+- exists_by_account_number()
+
+### Implemented Features
+
+- UUID-based account retrieval.
+- Account number-based retrieval.
+- Customer-specific account listing.
+- Ownership-aware account queries.
+- Account number existence checking.
+- Deterministic account ordering.
+- Optional PostgreSQL row-level locking.
+- ORM attribute refresh.
+
+### Transaction Management
+
+The repository does not commit, roll back or close
+database sessions.
+
+Transaction boundaries are managed by the service
+layer.
+
+### Security Requirements
+
+Customer-facing account retrieval must use
+ownership-aware repository methods.
+
+Unrestricted account lookups are reserved for
+trusted internal service operations.
+
+Account ownership must be derived from the
+authenticated customer identity.
+
+### Testing
+
+- 17 PostgreSQL repository integration tests.
+- Account retrieval and missing record tests.
+- Customer ownership isolation tests.
+- Account listing and ordering tests.
+- Row-locking query execution tests.
+- Account number existence tests.
+
+Concurrent row-locking behavior will be tested
+during future transaction implementation.

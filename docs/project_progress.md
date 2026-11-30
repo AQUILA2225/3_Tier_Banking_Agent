@@ -108,7 +108,16 @@ from business-operation database sessions. isolation
 Banking account response schemas and monetary
 validation rules have been implemented.
 
-- [ ] 5.4 Account repository
+### Step 5.4 Verification
+
+- Unit and API tests: 315
+- PostgreSQL integration tests: 125
+- Total: 440
+
+Account repository queries, ownership-aware
+retrieval and optional row-level locking have
+been implemented.
+
 - [ ] 5.5 Account service and ownership validation
 - [ ] 5.6 Account REST API endpoints
 - [ ] 5.7 Beneficiary schemas
