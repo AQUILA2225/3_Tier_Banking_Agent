@@ -142,3 +142,48 @@ Phase 5 does not implement:
 - Human review workflows.
 
 This is a simulated banking application.
+
+## Authentication Database Session Isolation
+
+### Modules
+
+- app/db/session.py
+- app/api/deps.py
+
+### Session Dependencies
+
+- get_db(): Business operation database session.
+- get_auth_db(): Authentication user lookup session.
+
+### Implemented Features
+
+- Independent authentication and business sessions.
+- Separate SQLAlchemy transaction states.
+- Authentication session cleanup.
+- Rollback on authentication session exceptions.
+- Existing JWT and RBAC behavior preserved.
+- Compatibility with service-owned transactions.
+
+### Automated Tests
+
+- 6 authentication session lifecycle unit tests.
+- 4 PostgreSQL session isolation integration tests.
+
+### Security Requirements
+
+Authentication sessions are used only for user lookup.
+
+Banking services must not modify ORM user objects
+loaded through the authentication session.
+
+Sensitive banking write operations must independently
+validate relevant user and resource state within
+their business transactions.
+
+### Limitations
+
+Independent sessions may require multiple database
+connections during a single request.
+
+Database connection pool capacity must be reviewed
+before production deployment.

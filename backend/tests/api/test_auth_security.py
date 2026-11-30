@@ -5,7 +5,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.main import app, fastapi_app
-from app.db.session import get_db
+from app.db.session import get_db, get_auth_db
 
 from app.core.config import settings
 
@@ -44,6 +44,10 @@ def auth_client():
         lambda: Mock()
     )
 
+    fastapi_app.dependency_overrides[get_auth_db] = (
+        lambda: Mock()
+    )
+
     try:
 
         with TestClient(
@@ -60,6 +64,10 @@ def auth_client():
             None
         )
 
+        fastapi_app.dependency_overrides.pop(
+            get_auth_db,
+            None
+        )
 
 def assert_no_cache(response):
 

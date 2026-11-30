@@ -19,7 +19,7 @@ from app.api.deps import (
 from app.core.permissions import Permission
 from app.core.security import create_access_token
 
-from app.db.session import get_db
+from app.db.session import get_auth_db
 
 from app.models import User, UserRole
 
@@ -116,7 +116,7 @@ def user():
 @pytest.fixture
 def client(monkeypatch, user):
 
-    test_app.dependency_overrides[get_db] = (
+    test_app.dependency_overrides[get_auth_db] = (
         lambda: Mock()
     )
 

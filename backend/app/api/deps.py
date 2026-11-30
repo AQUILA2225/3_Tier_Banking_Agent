@@ -1,11 +1,4 @@
 from collections.abc import Callable
-
-from app.models import UserRole
-
-from app.core.permissions import (
-    Permission,
-    has_all_permissions
-)
 from typing import Annotated
 from uuid import UUID
 
@@ -24,10 +17,26 @@ from app.core.security import (
     decode_access_token
 )
 
-from app.db.session import get_db
-from app.models import User
-from app.repositories.user_repository import UserRepository
+from app.core.permissions import (
+    Permission,
+    has_all_permissions
+)
 
+from app.db.session import (
+    get_db,
+    get_auth_db
+)
+
+from app.models import User, UserRole
+
+from app.repositories.user_repository import (
+    UserRepository
+)
+
+
+# --------------------------------------------------
+# Authentication scheme
+# --------------------------------------------------
 
 bearer_scheme = HTTPBearer(
     auto_error=False,
@@ -36,17 +45,29 @@ bearer_scheme = HTTPBearer(
 )
 
 
+# --------------------------------------------------
+# Database session dependencies
+# --------------------------------------------------
+
 DatabaseSession = Annotated[
     Session,
     Depends(get_db)
 ]
 
+AuthDatabaseSession = Annotated[
+    Session,
+    Depends(get_auth_db)
+]
 
 BearerCredentials = Annotated[
     HTTPAuthorizationCredentials | None,
     Depends(bearer_scheme)
 ]
 
+
+# --------------------------------------------------
+# Authentication errors
+# --------------------------------------------------
 
 def authentication_error() -> HTTPException:
 
@@ -60,15 +81,20 @@ def authentication_error() -> HTTPException:
     )
 
 
+# --------------------------------------------------
+# Authenticated user dependency
+# --------------------------------------------------
+
 def get_current_user(
     credentials: BearerCredentials,
-    db: DatabaseSession
+    db: AuthDatabaseSession
 ) -> User:
 
     if (
         credentials is None
         or credentials.scheme.lower() != "bearer"
     ):
+
         raise authentication_error()
 
     try:
@@ -92,6 +118,7 @@ def get_current_user(
         or not user.is_active
         or user.password_hash == DISABLED_PASSWORD_HASH
     ):
+
         raise authentication_error()
 
     return user
@@ -101,6 +128,11 @@ CurrentUser = Annotated[
     User,
     Depends(get_current_user)
 ]
+
+
+# --------------------------------------------------
+# Authorization errors
+# --------------------------------------------------
 
 def authorization_error() -> HTTPException:
 
@@ -112,6 +144,10 @@ def authorization_error() -> HTTPException:
         }
     )
 
+
+# --------------------------------------------------
+# Role-based authorization
+# --------------------------------------------------
 
 def require_roles(
     *allowed_roles: UserRole
@@ -153,6 +189,10 @@ def require_roles(
     return dependency
 
 
+# --------------------------------------------------
+# Permission-based authorization
+# --------------------------------------------------
+
 def require_permissions(
     *permissions: Permission
 ) -> Callable[..., User]:
@@ -186,19 +226,27 @@ def require_permissions(
     return dependency
 
 
+# --------------------------------------------------
+# Role-specific user dependencies
+# --------------------------------------------------
+
 CustomerUser = Annotated[
     User,
-    Depends(require_roles(UserRole.CUSTOMER))
+    Depends(
+        require_roles(UserRole.CUSTOMER)
+    )
 ]
-
 
 ReviewerUser = Annotated[
     User,
-    Depends(require_roles(UserRole.REVIEWER))
+    Depends(
+        require_roles(UserRole.REVIEWER)
+    )
 ]
-
 
 AdminUser = Annotated[
     User,
-    Depends(require_roles(UserRole.ADMIN))
+    Depends(
+        require_roles(UserRole.ADMIN)
+    )
 ]

@@ -38,3 +38,25 @@ def get_db() -> Generator[Session, None, None]:
         raise
     finally:
         db.close()
+        
+def get_auth_db():
+    """
+    Provide an independent database session
+    for authentication-related user lookups.
+    """
+
+    db = SessionLocal()
+
+    try:
+
+        yield db
+
+    except Exception:
+
+        db.rollback()
+
+        raise
+
+    finally:
+
+        db.close()

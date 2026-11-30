@@ -7,7 +7,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.main import app, fastapi_app
-from app.db.session import get_db
+from app.db.session import get_auth_db
 
 from app.core.security import (
     DISABLED_PASSWORD_HASH,
@@ -27,9 +27,9 @@ ME_URL = "/api/v1/auth/me"
 @pytest.fixture
 def auth_client():
 
-    fastapi_app.dependency_overrides[get_db] = (
-        lambda: Mock()
-    )
+    fastapi_app.dependency_overrides[get_auth_db] = (
+    lambda: Mock()
+)
 
     try:
 
@@ -43,7 +43,7 @@ def auth_client():
     finally:
 
         fastapi_app.dependency_overrides.pop(
-            get_db,
+            get_auth_db,
             None
         )
 
