@@ -437,3 +437,59 @@ scheduled for Step 5.11.
 - Duplicate beneficiary prevention.
 - Beneficiary ownership enforcement.
 - Beneficiary reactivation and soft deletion.
+
+## Beneficiary Repository
+
+### Module
+
+- app/repositories/beneficiary_repository.py
+
+### Repository Methods
+
+- create()
+- get_by_id_and_user_id()
+- get_by_user_and_account()
+- list_active_by_user_id()
+- update_nickname()
+- deactivate()
+- reactivate()
+
+### Implemented Features
+
+- Beneficiary creation.
+- Ownership-aware retrieval.
+- Active beneficiary listing.
+- Active and inactive duplicate lookup.
+- Nickname updates.
+- Soft deletion and reactivation.
+- Optional row-level locking.
+- Deterministic result ordering.
+
+### Transaction Management
+
+The repository flushes database changes but does
+not commit, roll back or close sessions.
+
+Transaction boundaries are managed by services.
+
+### Security Rules
+
+- Customer-facing retrieval must enforce ownership.
+- Inactive beneficiaries are hidden by default.
+- Mutation methods require authorized ORM objects.
+- Beneficiary operations must not modify balances.
+- Reactivation preserves the original record ID.
+- Database uniqueness prevents duplicate user
+  and recipient account combinations.
+
+### Testing
+
+- 19 PostgreSQL repository integration tests.
+- Ownership isolation.
+- Active and inactive record retrieval.
+- Duplicate constraint enforcement.
+- Nickname updates and soft deletion.
+- Reactivation and balance preservation.
+
+Business validation and audit logging will be
+implemented in the beneficiary service.

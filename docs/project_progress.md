@@ -147,7 +147,16 @@ balance retrieval APIs have been implemented.
 Beneficiary request validation, response schemas
 and account number masking have been implemented.
 
-- [ ] 5.8 Beneficiary repository
+### Step 5.8 Verification
+
+- Unit and API tests: 389
+- PostgreSQL integration tests: 157
+- Total: 546
+
+Beneficiary persistence, ownership-aware queries,
+duplicate detection, nickname updates, soft
+deletion and reactivation have been implemented.
+
 - [ ] 5.9 Beneficiary service and business rules
 - [ ] 5.10 Beneficiary REST API endpoints
 - [ ] 5.11 Integration and authorization testing
