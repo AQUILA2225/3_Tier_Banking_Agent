@@ -549,3 +549,43 @@ committed atomically.
 - Beneficiary listing uses individual account lookups.
 - API authentication and permissions are integrated
   in Step 5.10.
+
+  ## Beneficiary REST API
+
+### Module
+
+- app/api/v1/endpoints/beneficiaries.py
+
+### Endpoints
+
+- POST /api/v1/beneficiaries
+- GET /api/v1/beneficiaries
+- GET /api/v1/beneficiaries/{beneficiary_id}
+- PATCH /api/v1/beneficiaries/{beneficiary_id}
+- DELETE /api/v1/beneficiaries/{beneficiary_id}
+
+### Security Features
+
+- JWT authentication.
+- BENEFICIARY_READ permission.
+- BENEFICIARY_MANAGE permission.
+- Authenticated customer identity extraction.
+- Trusted-origin and CSRF checks for mutations.
+- UUID path validation.
+- Sensitive validation error protection.
+- Masked beneficiary responses.
+- Cache protection.
+- Request correlation for transactional audit logs.
+
+### Lifecycle
+
+POST creates or reactivates a beneficiary.
+PATCH updates only the nickname.
+DELETE performs soft deletion and returns 204.
+
+### Testing
+
+- 36 beneficiary API tests.
+- 98 beneficiary schema, repository and service tests.
+- Full API-to-database testing remains scheduled
+  for Step 5.11.
