@@ -157,7 +157,16 @@ Beneficiary persistence, ownership-aware queries,
 duplicate detection, nickname updates, soft
 deletion and reactivation have been implemented.
 
-- [ ] 5.9 Beneficiary service and business rules
+### Step 5.9 Verification
+
+- Unit and API tests: 389
+- PostgreSQL integration tests: 183
+- Total: 572
+
+Beneficiary business rules, ownership validation,
+secure responses, lifecycle management and
+transactional audit logging have been implemented.
+
 - [ ] 5.10 Beneficiary REST API endpoints
 - [ ] 5.11 Integration and authorization testing
 - [ ] 5.12 Final verification and documentation

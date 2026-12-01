@@ -493,3 +493,59 @@ Transaction boundaries are managed by services.
 
 Business validation and audit logging will be
 implemented in the beneficiary service.
+
+## Beneficiary Service
+
+### Module
+
+- app/services/beneficiary_service.py
+
+### Service Methods
+
+- create_beneficiary()
+- list_beneficiaries()
+- get_beneficiary()
+- update_beneficiary()
+- delete_beneficiary()
+
+### Business Rules
+
+- Recipient account must exist and be active.
+- Customers cannot add their own accounts.
+- Active duplicates return a conflict error.
+- Inactive beneficiaries are reactivated.
+- Foreign and missing beneficiaries return 404.
+- Only active beneficiaries are listed.
+- Nickname updates preserve recipient identity.
+- Deletion uses soft deletion.
+- Beneficiary operations preserve account balances.
+
+### Security Features
+
+- Ownership-aware retrieval.
+- Recipient account number masking.
+- Explicit response construction.
+- Row-level locking during mutations.
+- Database uniqueness enforcement.
+- Transactional audit logging.
+
+### Audit Events
+
+- BENEFICIARY_CREATED
+- BENEFICIARY_UPDATED
+- BENEFICIARY_DEACTIVATED
+- BENEFICIARY_REACTIVATED
+
+Audit records and beneficiary mutations are
+committed atomically.
+
+### Testing
+
+- 26 PostgreSQL service integration tests.
+
+### Remaining Limitations
+
+- Concurrent transaction behavior requires testing.
+- Beneficiary listing uses individual account lookups.
+- API authentication and permissions are integrated
+  in Step 5.10.
