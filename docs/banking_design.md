@@ -589,3 +589,62 @@ DELETE performs soft deletion and returns 204.
 - 98 beneficiary schema, repository and service tests.
 - Full API-to-database testing remains scheduled
   for Step 5.11.
+
+  ## Banking API Integration and Authorization Testing
+
+### Test Module
+
+- tests/integration/test_banking_api.py
+
+### Integration Scope
+
+- FastAPI REST endpoints.
+- JWT authentication.
+- Role-based access control.
+- Account and beneficiary services.
+- SQLAlchemy repositories.
+- PostgreSQL persistence.
+- Transactional audit logging.
+
+### Verified Scenarios
+
+- Customer-specific account retrieval.
+- Cross-customer account access prevention.
+- Beneficiary creation and retrieval.
+- Duplicate beneficiary prevention.
+- Invalid recipient rejection.
+- Beneficiary nickname updates.
+- Soft deletion and reactivation.
+- Cross-customer beneficiary access prevention.
+- Missing and invalid access token rejection.
+- Disabled customer rejection.
+- Reviewer and administrator permission enforcement.
+- CSRF protection.
+- Audit request correlation.
+- Account balance preservation.
+
+### Test Isolation
+
+Tests use the isolated PostgreSQL test database.
+
+Database dependencies are redirected to the test
+connection. Business services and repositories
+are not mocked.
+
+Business sessions use savepoints.
+Authentication sessions use rollback_only mode
+for read-only authentication on the shared
+test connection.
+
+The outer test transaction rolls back test data.
+
+### Testing
+
+- 33 banking API integration tests.
+
+### Remaining Limitations
+
+- Independent concurrent database connections
+  are not tested by this suite.
+- Browser-based frontend testing remains pending.
+- Production load testing remains pending.
