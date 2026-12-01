@@ -388,3 +388,52 @@ Authentication and business sessions remain separate.
 
 Full API-to-database integration testing is
 scheduled for Step 5.11.
+
+## Beneficiary Pydantic Schemas
+
+### Module
+
+- app/schemas/beneficiary.py
+
+### Implemented Schemas
+
+- BeneficiaryRequest
+- BeneficiaryCreateRequest
+- BeneficiaryUpdateRequest
+- BeneficiaryResponse
+- BeneficiaryListResponse
+
+### Implemented Features
+
+- Recipient account number validation.
+- Nickname normalization and validation.
+- Nickname-only update requests.
+- Unexpected request field rejection.
+- Account number masking.
+- Immutable request and response schemas.
+- Explicit response field allowlisting.
+
+### Security Rules
+
+- Ownership and activation status are controlled
+  by the backend.
+- Full recipient account numbers are not returned.
+- Recipient balances and personal information
+  are excluded.
+- Account numbers of four or fewer digits are
+  completely masked.
+- Longer account numbers expose only the last
+  four digits.
+
+### Testing
+
+- 53 beneficiary schema unit tests.
+
+### Pending Business Rules
+
+- Recipient account existence validation.
+- Recipient account status validation.
+- Self-beneficiary prevention.
+- Duplicate beneficiary prevention.
+- Beneficiary ownership enforcement.
+- Beneficiary reactivation and soft deletion.

@@ -138,7 +138,15 @@ have been implemented.
 Secure account listing, account details and
 balance retrieval APIs have been implemented.
 
-- [ ] 5.7 Beneficiary schemas
+### Step 5.7 Verification
+
+- Unit and API tests: 389
+- PostgreSQL integration tests: 138
+- Total: 527
+
+Beneficiary request validation, response schemas
+and account number masking have been implemented.
+
 - [ ] 5.8 Beneficiary repository
 - [ ] 5.9 Beneficiary service and business rules
 - [ ] 5.10 Beneficiary REST API endpoints
