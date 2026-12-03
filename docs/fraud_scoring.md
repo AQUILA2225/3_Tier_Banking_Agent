@@ -1,0 +1,147 @@
+# Fraud Detection and Risk Scoring Engine
+
+## 1. Objective
+
+Implement a deterministic, explainable fraud
+detection engine for simulated banking transactions.
+
+## 2. Detection Approach
+
+- Rule-based fraud detection.
+- Weighted risk scoring.
+- Transaction history analysis.
+- Transaction velocity analysis.
+- Explainable risk factors.
+- Version-controlled risk policies.
+
+Rule version: 1.0.0
+
+## 3. Fraud Detection Rules
+
+| ID | Condition | Points |
+|---|---|---:|
+| FR001 | Amount >= INR 50000 | 25 |
+| FR002 | Amount >= INR 100000 | 40 |
+| FR003 | Amount >= 80% of source balance | 20 |
+| FR004 | Beneficiary age below 24 hours | 15 |
+| FR005 | At least 3 prior attempts in 10 minutes | 25 |
+| FR006 | At least 10 prior attempts in 24 hours | 20 |
+| FR007 | Amount >= 3 times historical average | 20 |
+| FR008 | At least 3 failed transfers in 24 hours | 20 |
+| FR009 | First completed-transfer destination | 10 |
+
+## 4. Rule Evaluation Constraints
+
+- FR001 and FR002 are mutually exclusive.
+- FR007 requires at least five completed transfers
+  within the previous 30 days.
+- FR009 triggers when no previous completed transfer
+  exists from the customer to the destination.
+- Exclude the current transaction from history.
+- Exclude future records from historical calculations.
+- Count distinct persisted transfer attempts.
+- Use timezone-aware UTC timestamps.
+- Use Decimal for monetary calculations.
+- Apply each rule only once.
+- Handle empty historical data safely.
+- Cap the final risk score at 100.
+
+## 5. Risk Classification
+
+| Score | Risk Level | Decision |
+|---|---|---|
+| 0-29 | LOW | Further security checks |
+| 30-69 | MEDIUM | Human review required |
+| 70-100 | HIGH | Human review required |
+
+## 6. Assessment Persistence
+
+Reuse the existing fraud_assessments table.
+
+Persist:
+
+- Transaction identifier.
+- Risk score.
+- Risk level.
+- Triggered risk factors.
+- Rule version.
+- Assessment timestamp.
+
+## 7. Security Requirements
+
+- Risk scores are calculated by the backend.
+- Clients cannot modify risk decisions.
+- LLMs cannot authorize financial transactions.
+- Assessment failures prevent financial execution.
+- Prevent accidental duplicate assessments.
+- Preserve historical assessment records.
+- Exclude sensitive credentials from explanations.
+- Persist assessment and workflow changes atomically.
+
+## 8. Transaction Workflow
+
+- Validate the transfer request.
+- Create a PENDING transaction.
+- Evaluate fraud detection rules.
+- Calculate the final risk score.
+- Determine the risk classification.
+- Persist the fraud assessment.
+- Determine whether human review is required.
+- Apply mandatory security gates.
+
+Public execution remains disabled until all
+mandatory security components are integrated.
+
+## 9. Limitations
+
+- Risk thresholds are demonstration policies.
+- Risk scores are not fraud probabilities.
+- No trained machine learning model is used.
+- False positives and false negatives are possible.
+- Concurrency and stale assessment risks require
+  additional workflow controls.
+- Fraud detection does not replace authorization.
+
+## 10. Implementation Roadmap
+
+- [x] 7.1 Fraud detection architecture and business rules
+- [ ] 7.2 Risk scoring configuration
+- [ ] 7.3 Fraud assessment schemas
+- [ ] 7.4 Fraud assessment repository
+- [ ] 7.5 Individual fraud detection rules
+- [ ] 7.6 Transaction history and velocity analysis
+- [ ] 7.7 Risk scoring engine
+- [ ] 7.8 Risk classification and decision policy
+- [ ] 7.9 Fraud assessment service
+- [ ] 7.10 Transfer workflow integration
+- [ ] 7.11 Fraud detection and security testing
+- [ ] 7.12 Final verification and documentation
+
+## Phase 7 — Fraud Detection and Risk Scoring Engine
+
+Status: IN PROGRESS
+
+Starting automated test baseline: 1085
+
+- [x] 7.1 Fraud detection architecture and business rules
+
+### Step 7.1 Outcome
+
+Fraud detection architecture, nine weighted risk
+rules, risk classification, assessment persistence,
+security requirements and implementation roadmap
+defined.
+
+Rule version: 1.0.0
+
+- [ ] 7.2 Risk scoring configuration
+- [ ] 7.3 Fraud assessment schemas
+- [ ] 7.4 Fraud assessment repository
+- [ ] 7.5 Individual fraud detection rules
+- [ ] 7.6 Transaction history and velocity analysis
+- [ ] 7.7 Risk scoring engine
+- [ ] 7.8 Risk classification and decision policy
+- [ ] 7.9 Fraud assessment service
+- [ ] 7.10 Transfer workflow integration
+- [ ] 7.11 Fraud detection and security testing
+- [ ] 7.12 Final verification and documentation
