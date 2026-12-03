@@ -636,3 +636,126 @@ Step 8.3: COMPLETED
 Next step:
 
 8.4 - Input Validation Guardrails
+
+## 20. Input Validation Guardrails
+
+### 20.1 Objective
+
+Validate customer messages before they are
+processed by the banking AI agent.
+
+### 20.2 Implementation
+
+File: backend/app/guardrails/input_guard.py
+
+Class: InputGuard
+
+Method: validate(message)
+
+Policy: GR001 - Input Validation
+
+Stage: INPUT
+
+### 20.3 Validation Rules
+
+The input guardrail validates:
+
+- Strict string input type.
+- Configurable maximum input length.
+- Unsupported Unicode control characters.
+- Invalid Unicode surrogate characters.
+- Empty messages.
+- Whitespace-only messages.
+
+Valid multilingual messages are supported.
+
+Tabs, carriage returns and newline characters
+are permitted.
+
+### 20.4 Validation Order
+
+1. Input type validation.
+2. Input length validation.
+3. Unicode character validation.
+4. Empty input validation.
+5. Return ALLOW when all checks pass.
+
+### 20.5 Security Decisions
+
+| Condition | Decision | Reason |
+|---|---|---|
+| Valid input | ALLOW | VALIDATION_PASSED |
+| Invalid input type | BLOCK | INVALID_INPUT |
+| Invalid characters | BLOCK | INVALID_INPUT |
+| Empty input | BLOCK | EMPTY_INPUT |
+| Oversized input | BLOCK | INPUT_TOO_LONG |
+
+### 20.6 Configuration
+
+InputGuard uses the centralized GuardrailConfig.
+
+Default maximum input length: 2000 characters.
+
+Input length is measured using Python Unicode
+code points, not UTF-8 bytes or LLM tokens.
+
+The configured policy version is included
+in every guardrail check result.
+
+### 20.7 Privacy Protection
+
+Guardrail results do not contain raw customer
+messages or arbitrary user-provided fields.
+
+The original customer message is not modified.
+
+No external LLM calls are required.
+
+### 20.8 Testing
+
+File: tests/unit/test_input_guard.py
+
+Test coverage includes:
+
+- Valid banking requests.
+- Multilingual messages.
+- Invalid input types.
+- Empty and whitespace-only messages.
+- Unsupported control characters.
+- Invalid Unicode surrogate characters.
+- Input length boundaries.
+- Custom configuration.
+- Policy version propagation.
+- Safe result serialization.
+- Validation priority.
+
+### 20.9 Current Limitations
+
+Basic input validation does not detect all
+malicious or misleading customer messages.
+
+Unicode format characters are not universally
+rejected by this guardrail.
+
+Prompt injection protection, sensitive
+information detection and banking scope
+enforcement require separate security checks.
+
+HTTP request body size restrictions must be
+enforced separately at the API boundary.
+
+Guardrails AI integration is not required for
+this deterministic validation component.
+
+InputGuard is not yet connected to an agent
+endpoint or guardrail orchestration service.
+
+ALLOW does not authorize financial execution.
+
+### 20.10 Implementation Status
+
+Step 8.4: COMPLETED
+
+Next step:
+
+8.5 - Prompt Injection and Malicious Input Protection

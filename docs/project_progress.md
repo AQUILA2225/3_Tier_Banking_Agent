@@ -656,7 +656,23 @@ banking tool execution.
 - Added configuration and schema unit tests.
 - Verified existing backend regression tests.
 
-- [ ] 8.4 Input validation guardrails
+- [X] 8.4 Input validation guardrails
+
+### Step 8.4 Achievements
+
+- Implemented InputGuard.
+- Implemented GR001 input validation policy.
+- Implemented strict input type validation.
+- Implemented configurable input length validation.
+- Implemented empty and whitespace input detection.
+- Implemented Unicode control character validation.
+- Implemented invalid Unicode surrogate detection.
+- Preserved multilingual input support.
+- Implemented standardized guardrail decisions.
+- Implemented safe guardrail result serialization.
+- Added input guardrail unit tests.
+- Verified existing backend regression tests.
+
 - [ ] 8.5 Prompt injection protection
 - [ ] 8.6 Sensitive information and privacy protection
 - [ ] 8.7 Output validation guardrails
