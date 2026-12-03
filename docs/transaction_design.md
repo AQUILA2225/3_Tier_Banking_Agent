@@ -1,0 +1,250 @@
+# Transaction and Fund Transfer Management
+
+## 1. Objective
+
+Implement secure simulated fund transfers using
+FastAPI, SQLAlchemy and PostgreSQL.
+
+The system must preserve financial consistency,
+prevent duplicate transfers and enforce resource
+authorization.
+
+## 2. Scope
+
+- Internal INR account transfers.
+- Beneficiary-based transfers.
+- Transaction creation and status tracking.
+- Transfer validation.
+- Idempotency.
+- Atomic debit and credit.
+- Transaction history.
+- Transactional audit logging.
+- Concurrent transfer testing.
+
+Real banking networks and payment gateways
+are outside Version 1 scope.
+
+## 3. Architecture
+
+REST API
+    -> Authentication and authorization
+    -> Transfer orchestration service
+    -> Transfer validation
+    -> Idempotency handling
+    -> Authorization gates
+    -> Transfer execution service
+    -> SQLAlchemy repositories
+    -> PostgreSQL
+
+Fraud assessment, guardrails and human review
+will be integrated in subsequent phases.
+
+Until these gates are available, fund execution
+is restricted to internal simulated testing.
+
+## 4. Existing Database Models
+
+- User
+- Account
+- Beneficiary
+- Transaction
+- AuditLog
+- FraudAssessment
+- Review
+
+Reuse existing models and database constraints.
+
+## 5. Business Rules
+
+- Customer must be authenticated and active.
+- Customer must have transfer:initiate permission.
+- Source account must belong to the customer.
+- Source account must be active.
+- Beneficiary must belong to the customer.
+- Beneficiary must be active.
+- Destination account must exist and be active.
+- Source and destination accounts must differ.
+- Beneficiary transfers to own accounts are prohibited.
+- Currency must be INR.
+- Amount must be positive and finite.
+- Amount must support at most two decimal places.
+- Amount must fit NUMERIC(18,2).
+- Source balance must be sufficient.
+- Idempotency key must be a UUID.
+- Customer identity must come from authentication.
+
+## 6. Transaction States
+
+- PENDING
+- PENDING_REVIEW
+- APPROVED
+- REJECTED
+- COMPLETED
+- FAILED
+
+Allowed transitions:
+
+| Current State | Next State |
+|---|---|
+| PENDING | PENDING_REVIEW |
+| PENDING | APPROVED |
+| PENDING | REJECTED |
+| PENDING | FAILED |
+| PENDING_REVIEW | APPROVED |
+| PENDING_REVIEW | REJECTED |
+| APPROVED | COMPLETED |
+| APPROVED | FAILED |
+
+COMPLETED, REJECTED and FAILED are terminal.
+
+State changes must be controlled by backend
+services, not client requests or LLM outputs.
+
+Approval requires the applicable authorization
+gates to be satisfied.
+
+## 7. Monetary Precision
+
+Use Python Decimal and PostgreSQL NUMERIC(18,2).
+
+Reject floating-point inputs, non-finite values,
+negative amounts and excess decimal precision.
+
+Do not silently round invalid transfer amounts.
+
+Serialize monetary response values as strings.
+
+## 8. Atomic Transfer Execution
+
+The execution service must:
+
+1. Lock and retrieve the transaction.
+2. Verify its APPROVED status.
+3. Verify the customer and beneficiary.
+4. Lock source and destination account rows.
+5. Revalidate account status and ownership.
+6. Verify sufficient source balance.
+7. Verify destination balance capacity.
+8. Debit the source account.
+9. Credit the destination account.
+10. Mark the transaction COMPLETED.
+11. Insert the financial audit record.
+12. Commit the database transaction.
+
+Debit, credit, completion status and audit
+insertion must succeed or fail together.
+
+On execution failure, roll back financial changes.
+
+Record a FAILED status in a separate controlled
+transaction only when the failure is definitive.
+
+Transient database errors and uncertain commit
+outcomes must not trigger an unconditional retry
+or an incorrect FAILED status.
+
+## 9. Concurrency Control
+
+- Use PostgreSQL row-level locks.
+- Lock account rows in deterministic ID order.
+- Recheck balances after acquiring locks.
+- Prevent concurrent execution of one transaction.
+- Handle deadlocks and transient database errors.
+- Test with independent database connections.
+
+## 10. Idempotency
+
+Idempotency keys are scoped to the initiating user.
+
+Same key and same normalized request:
+Return the existing transaction.
+
+Same key and different request:
+Return HTTP 409 Conflict.
+
+Completed transactions must never execute twice.
+
+Use the existing database uniqueness constraint
+as the final duplicate prevention mechanism.
+
+## 11. REST API Design
+
+| Method | Endpoint | Permission |
+|---|---|---|
+| POST | /api/v1/transactions/transfer | transfer:initiate |
+| GET | /api/v1/transactions | transaction:read |
+| GET | /api/v1/transactions/{transaction_id} | transaction:read |
+
+Transfer requests contain:
+
+- source_account_id
+- beneficiary_id
+- amount
+- idempotency_key
+- description
+
+Destination account and initiating user are
+resolved by the backend.
+
+POST records a transfer intent. Public execution
+must not bypass incomplete authorization gates.
+
+Transaction history must be customer-scoped,
+paginated and deterministically ordered.
+
+Foreign transaction IDs return HTTP 404.
+
+## 12. Security Requirements
+
+- JWT authentication.
+- Role-based permissions.
+- Resource ownership enforcement.
+- Trusted-origin checks for mutations.
+- Request validation.
+- Sensitive response cache protection.
+- Sanitized error responses.
+- Request correlation IDs.
+- Transactional audit logging.
+- No direct client balance modifications.
+- No direct LLM balance modifications.
+
+## 13. Testing Requirements
+
+- Valid transfer execution.
+- Invalid amount rejection.
+- Insufficient balance rejection.
+- Inactive account rejection.
+- Invalid beneficiary rejection.
+- Cross-customer access prevention.
+- Duplicate transfer prevention.
+- Idempotency conflict detection.
+- Invalid state transition rejection.
+- Repeated execution prevention.
+- Concurrent transfer testing.
+- Debit and credit rollback.
+- Audit failure rollback.
+- Combined balance preservation.
+- API authorization testing.
+
+## 14. Future Integration
+
+Phase 7: Fraud detection and risk scoring.
+Phase 8: Guardrails and transaction policies.
+Phase 9: AI agent and tool integration.
+Phase 10: Human-in-the-loop approval workflow.
+
+The LLM may propose a transfer but cannot
+authorize or directly execute financial changes.
+
+## 15. Version 1 Technology Stack
+
+- Python
+- FastAPI
+- PostgreSQL
+- SQLAlchemy
+- Psycopg
+- Pydantic
+- Alembic
+- Pytest
+
+Django is excluded from Version 1.
