@@ -288,3 +288,53 @@ Django is excluded from Version 1.
 ### Testing
 
 - 82 transaction schema unit tests.
+
+## 17. Transaction State Machine
+
+### Module
+
+- app/workflows/transaction_states.py
+
+### Implemented Components
+
+- TERMINAL_STATES
+- ALLOWED_TRANSITIONS
+- InvalidTransactionTransition
+- TransactionStateMachine
+
+### Supported Methods
+
+- normalize_status()
+- is_terminal()
+- get_allowed_transitions()
+- can_transition()
+- validate_transition()
+- can_execute()
+
+### Security Rules
+
+- Only predefined state transitions are permitted.
+- Terminal states cannot be changed.
+- Same-state transitions are rejected.
+- Invalid transitions return HTTP 409.
+- Unknown status values are rejected.
+- Transition configuration is immutable.
+- Only APPROVED transactions are eligible for execution.
+
+State eligibility does not replace fraud assessment,
+guardrails or human authorization.
+
+### Testing
+
+- 74 state machine unit tests.
+- All 36 possible state combinations covered.
+- 8 valid transitions.
+- 28 invalid transitions.
+
+### Responsibilities
+
+The state machine validates transitions without
+modifying database records or account balances.
+
+Future services must enforce state transitions
+inside controlled database transactions.
