@@ -650,3 +650,40 @@ authorization are integrated.
 - Transaction status tracking.
 - Customer authorization.
 - Query consistency and financial safety.
+
+## 24. Transaction and Transfer REST APIs
+
+### Module
+
+- app/api/v1/endpoints/transactions.py
+
+### Implemented Endpoints
+
+- POST /api/v1/transactions/transfer
+- GET /api/v1/transactions
+- GET /api/v1/transactions/{transaction_id}
+
+### Security Controls
+
+- JWT authentication.
+- Permission-based authorization.
+- Trusted-origin and CSRF protection.
+- Customer-specific resource access.
+- Sensitive response cache prevention.
+- Safe request validation errors.
+- Request ID correlation.
+
+### Execution Boundary
+
+Public initiation creates PENDING transactions.
+Financial execution and approval remain internal.
+
+### Testing
+
+- 46 API tests.
+- Request validation.
+- Authentication and authorization.
+- Idempotency response handling.
+- Pagination.
+- CSRF protection.
+- Response security.

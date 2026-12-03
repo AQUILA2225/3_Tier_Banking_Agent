@@ -320,7 +320,20 @@ with customer ownership enforcement, consistent
 pagination, deterministic ordering and secure
 response schemas.
 
-- [ ] 6.10 Transaction and transfer REST APIs
+- [x] 6.10 Transaction and transfer REST APIs
+
+### Step 6.10 Verification
+
+- Unit and API tests: 627
+- PostgreSQL integration tests: 399
+- Total automated tests: 1026
+
+Secure transaction REST APIs implemented
+with JWT authentication, permission enforcement,
+idempotent transfer initiation, customer-owned
+transaction history, status retrieval and
+CSRF protection.
+
 - [ ] 6.11 Concurrent transfer and rollback testing
 - [ ] 6.12 Full integration and authorization testing
 - [ ] 6.13 Final verification and documentation

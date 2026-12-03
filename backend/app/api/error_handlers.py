@@ -1,8 +1,8 @@
+
 import logging
 
 from http import HTTPStatus
 from typing import Any
-
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
@@ -12,12 +12,11 @@ from app.core.config import settings
 from app.core.exceptions import AppException
 from app.core.auth_cookies import disable_auth_caching
 
-
 logger = logging.getLogger(__name__)
 
 
 # --------------------------------------------------
-# Authentication response cache protection
+# Sensitive response cache protection
 # --------------------------------------------------
 
 def protect_auth_error_response(
@@ -28,7 +27,8 @@ def protect_auth_error_response(
     protected_paths = (
         f"{settings.api_v1_prefix}/auth",
         f"{settings.api_v1_prefix}/accounts",
-        f"{settings.api_v1_prefix}/beneficiaries"
+        f"{settings.api_v1_prefix}/beneficiaries",
+        f"{settings.api_v1_prefix}/transactions",
     )
 
     path = request.url.path
@@ -38,9 +38,12 @@ def protect_auth_error_response(
         or path.startswith(f"{prefix}/")
         for prefix in protected_paths
     ):
+
         disable_auth_caching(response)
 
     return response
+
+
 # --------------------------------------------------
 # Common error response builder
 # --------------------------------------------------
@@ -75,7 +78,11 @@ def build_error_response(
             "error": {
                 "code": code,
                 "message": message,
-                "details": details if details is not None else [],
+                "details": (
+                    details
+                    if details is not None
+                    else []
+                ),
                 "request_id": request_id
             }
         },
@@ -168,7 +175,6 @@ async def http_exception_handler(
     )
 
 
-
 # --------------------------------------------------
 # Request validation exception handler
 # --------------------------------------------------
@@ -182,18 +188,27 @@ async def validation_exception_handler(
         "Request validation failed"
     )
 
-    auth_path = f"{settings.api_v1_prefix}/auth"
+    auth_path = (
+        f"{settings.api_v1_prefix}/auth"
+    )
 
     beneficiary_path = (
         f"{settings.api_v1_prefix}/beneficiaries"
     )
 
+    transaction_path = (
+        f"{settings.api_v1_prefix}/transactions"
+    )
+
     path = request.url.path
 
-    # Authentication request validation
-    if path == auth_path or path.startswith(
-        f"{auth_path}/"
+    # Authentication request validation.
+
+    if (
+        path == auth_path
+        or path.startswith(f"{auth_path}/")
     ):
+
         return build_error_response(
             request=request,
             status_code=422,
@@ -202,10 +217,13 @@ async def validation_exception_handler(
             details=[]
         )
 
-    # Beneficiary request validation
-    if path == beneficiary_path or path.startswith(
-        f"{beneficiary_path}/"
+    # Beneficiary request validation.
+
+    if (
+        path == beneficiary_path
+        or path.startswith(f"{beneficiary_path}/")
     ):
+
         return build_error_response(
             request=request,
             status_code=422,
@@ -214,11 +232,25 @@ async def validation_exception_handler(
             details=[]
         )
 
-    # General request validation
+    # Transaction request validation.
+
+    if (
+        path == transaction_path
+        or path.startswith(f"{transaction_path}/")
+    ):
+
+        return build_error_response(
+            request=request,
+            status_code=422,
+            code="VALIDATION_ERROR",
+            message="Invalid transaction request.",
+            details=[]
+        )
+
+    # General request validation.
+
     details = []
-
     for error in exc.errors():
-
         details.append({
             "field": ".".join(
                 str(item)
@@ -235,6 +267,7 @@ async def validation_exception_handler(
         message="Request validation failed.",
         details=details
     )
+
 
 # --------------------------------------------------
 # Unexpected server exception handler
