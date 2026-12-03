@@ -517,3 +517,122 @@ Step 8.2: COMPLETED
 Next step:
 
 8.3 - Guardrail Configuration and Safety Schemas
+
+## 19. Guardrail Configuration and Safety Schemas
+
+### 19.1 Configuration
+
+File: backend/app/guardrails/config.py
+
+The GuardrailConfig class provides centralized,
+immutable and validated security configuration.
+
+| Configuration | Default |
+|---|---:|
+| Policy version | 1.0.0 |
+| Maximum input length | 2000 characters |
+| Maximum output length | 4000 characters |
+| Maximum tool argument size | 8192 bytes |
+| Maximum tool calls | 5 |
+| Confirmation expiry | 300 seconds |
+| Maximum reasks | 0 |
+
+Configuration values are validated during object
+initialization.
+
+Mandatory security controls cannot be disabled
+through configuration switches.
+
+Automatic LLM reasks are disabled.
+
+### 19.2 Safety Schemas
+
+File: backend/app/schemas/guardrail.py
+
+Implemented components:
+
+- GuardrailPolicyId
+- GuardrailStage
+- GuardrailDecision
+- GuardrailReasonCode
+- PolicyVersion
+- GuardrailCheckResult
+- GuardrailEvaluationResult
+
+### 19.3 Guardrail Stages
+
+- INPUT
+- OUTPUT
+- TOOL
+- TRANSACTION
+- SYSTEM
+
+### 19.4 Decision Priority
+
+1. BLOCK
+2. REQUIRE_CONFIRMATION
+3. REQUIRE_HUMAN_REVIEW
+4. ALLOW
+
+The highest-priority decision determines the
+overall evaluation result.
+
+Individual check results remain available.
+
+ALLOW does not independently authorize
+financial execution.
+
+### 19.5 Schema Security
+
+- Strict field type validation.
+- Immutable validation results.
+- Unknown field rejection.
+- Semantic policy version validation.
+- Decision and reason consistency checks.
+- Confirmation policy consistency checks.
+- Human review policy consistency checks.
+- Duplicate policy check rejection.
+- Stage consistency validation.
+- Policy version consistency validation.
+- Overall decision consistency validation.
+
+Raw customer messages are not included in
+guardrail result schemas.
+
+### 19.6 Testing
+
+- Configuration defaults.
+- Configuration immutability.
+- Configuration boundaries.
+- Strict integer validation.
+- Policy version validation.
+- Guardrail policy registry.
+- Decision consistency.
+- Schema immutability.
+- Strict enum validation.
+- Evaluation decision priority.
+- Duplicate check prevention.
+- Schema serialization.
+
+### 19.7 Current Limitations
+
+The configuration and schemas define security
+contracts but do not enforce banking operations.
+
+Mandatory policy coverage must be enforced
+by the guardrail orchestration service.
+
+Complete policy-to-stage and policy-to-reason
+restrictions will be enforced during the
+individual guardrail implementations.
+
+Sensitive data must not be exposed through
+serialized validation errors or application logs.
+
+### 19.8 Implementation Status
+
+Step 8.3: COMPLETED
+
+Next step:
+
+8.4 - Input Validation Guardrails
