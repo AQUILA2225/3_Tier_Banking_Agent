@@ -37,7 +37,7 @@ from app.services.transfer_execution_service import (
 from app.services.transfer_validation_service import (
     TransferValidationService
 )
-
+from app.workflows.transfer_workflow import TransferWorkflow
 
 class TransferService:
 
@@ -48,6 +48,7 @@ class TransferService:
         self.idempotency = TransferIdempotencyService(db)
         self.execution = TransferExecutionService(db)
         self.validation = TransferValidationService(db)
+        self.workflow = TransferWorkflow(db)
 
     # --------------------------------------------------
     # Transaction boundary validation
@@ -110,7 +111,11 @@ class TransferService:
         request_id: UUID | None = None
     ) -> IdempotencyResult:
 
-        self._require_clean_session()
+        if self.db.in_transaction():
+            raise RuntimeError(
+                "Transfer initiation requires"
+                "a clean database session."
+            )
 
         with self.db.begin():
 
@@ -118,17 +123,30 @@ class TransferService:
                 user_id=user_id,
                 request=request
             )
+            
+            # Idempotent replays must not create additional
+            # assessments, reviews or audit records.
 
-            if result.created:
+            if not result.created:
+                return result
 
-                self._record_audit(
+            self._record_audit(
                     transaction=result.transaction,
                     user_id=user_id,
                     action="TRANSFER_INITIATED",
                     request_id=request_id
                 )
 
-        return result
+            transaction = self.workflow.process_pending_transfer(
+                user_id=user_id,
+                transaction_id=result.transaction.id,
+                request_id=request_id
+            )
+            
+            return IdempotencyResult(
+                transaction=transaction,
+                created=True
+            )
 
     # --------------------------------------------------
     # Internal execution failure handling
