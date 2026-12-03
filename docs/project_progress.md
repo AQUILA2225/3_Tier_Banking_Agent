@@ -254,7 +254,19 @@ Transaction repository implemented with ownership
 validation, idempotency lookup, pagination,
 row-level locking and controlled state updates.
 
-- [ ] 6.5 Transfer validation service
+- [x] 6.5 Transfer validation service
+
+### Step 6.5 Verification
+
+- Unit and API tests: 581
+- PostgreSQL integration tests: 283
+- Total automated tests: 864
+
+Transfer validation service implemented with
+customer authorization, resource ownership,
+account status validation, monetary business
+rules and deterministic account locking.
+
 - [ ] 6.6 Idempotency and duplicate transfer prevention
 - [ ] 6.7 Atomic fund transfer execution
 - [ ] 6.8 Transfer orchestration service

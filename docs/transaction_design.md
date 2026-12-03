@@ -386,3 +386,54 @@ The repository does not modify account balances.
 - Controlled state transitions.
 - Balance preservation.
 - Database rollback verification.
+
+## 19. Transfer Validation Service
+
+### Module
+
+- app/services/transfer_validation_service.py
+
+### Implemented Components
+
+- ValidatedTransfer
+- TransferValidationService
+
+### Business Rules
+
+- Active customer validation.
+- Customer role enforcement.
+- Source account ownership validation.
+- Beneficiary ownership and status validation.
+- Source and destination account status validation.
+- Self-transfer prevention.
+- INR currency enforcement.
+- Insufficient balance prevention.
+- Destination balance overflow prevention.
+
+### Validation Modes
+
+- Preliminary validation without row locks.
+- Execution-time validation with row locks.
+
+### Concurrency Requirements
+
+- Active database transaction required.
+- Customer and beneficiary row locking.
+- Deterministic account lock ordering.
+- Locks retained until transaction completion.
+- Cross-service lock ordering must be reviewed
+  before implementing atomic execution.
+
+### Financial Safety
+
+Validation does not modify account balances,
+create transactions or commit database changes.
+
+### Testing
+
+- 31 integration tests.
+- Business rule validation.
+- Monetary boundary validation.
+- Balance preservation.
+- Transaction boundary verification.
+- Deterministic lock ordering verification.
