@@ -497,7 +497,20 @@ with deterministic rule evaluation, weighted score
 aggregation, score capping, configurable risk
 classification and fail-closed behavior.
 
-- [ ] 7.8 Risk classification and decision policy
+- [X] 7.8 Risk classification and decision policy
+
+### Step 7.8 Verification
+
+- New risk policy unit tests: 65
+- Unit and API tests: 1096
+- PostgreSQL integration tests: 542
+- Total automated tests: 1638
+
+Centralized fraud risk policy implemented with
+configurable classification, assessment consistency
+validation, mandatory human review decisions and
+safe transaction progression.
+
 - [ ] 7.9 Fraud assessment service
 - [ ] 7.10 Transfer workflow integration
 - [ ] 7.11 Fraud detection and security testing

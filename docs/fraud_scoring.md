@@ -403,7 +403,62 @@ Classification thresholds are configurable.
 - Deterministic evaluation verification.
 - Fail-closed behavior verification.
 
-- [ ] 7.8 Risk classification and decision policy
+- [X] 7.8 Risk classification and decision policy
+
+## 17. Risk Classification and Decision Policy
+
+### Module
+
+- app/fraud/risk_policy.py
+
+### Components
+
+- RiskDecision
+- RiskPolicyDecision
+- InvalidRiskAssessmentError
+- RiskPolicy
+
+### Implemented Features
+
+- Centralized risk classification.
+- Configurable classification thresholds.
+- Strict risk score validation.
+- Policy version consistency.
+- Configured rule weight validation.
+- Rule identifier and name consistency.
+- Duplicate risk factor prevention.
+- Conflicting amount rule prevention.
+- Risk score consistency validation.
+- Mandatory human review decisions.
+- Immutable policy decision results.
+
+### Decision Rules
+
+- LOW: Continue validation; remain PENDING.
+- MEDIUM: Require human review.
+- HIGH: Require human review.
+- Invalid assessment: Stop processing.
+
+Medium and high risk transactions are recommended
+for PENDING_REVIEW status.
+
+The fraud policy cannot approve or execute
+fund transfers.
+
+### Engine Integration
+
+RiskScoringEngine delegates classification and
+assessment consistency validation to RiskPolicy.
+
+### Testing
+
+- 65 risk policy unit tests.
+- 45 existing risk engine regression tests.
+- Classification boundary verification.
+- Invalid assessment rejection.
+- Custom configuration verification.
+- Mandatory human review verification.
+
 - [ ] 7.9 Fraud assessment service
 - [ ] 7.10 Transfer workflow integration
 - [ ] 7.11 Fraud detection and security testing

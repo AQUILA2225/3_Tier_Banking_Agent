@@ -1,9 +1,12 @@
+
 from collections.abc import Callable
 
 from app.fraud.risk_config import (
     RiskConfig,
     DEFAULT_RISK_CONFIG
 )
+
+from app.fraud.risk_policy import RiskPolicy
 
 from app.fraud.risk_rules import (
     check_high_amount,
@@ -72,6 +75,8 @@ class RiskScoringEngine:
 
         self.config = config
 
+        self.policy = RiskPolicy(config)
+
     # --------------------------------------------------
     # Evaluate registered fraud rules
     # --------------------------------------------------
@@ -111,14 +116,14 @@ class RiskScoringEngine:
         factors: tuple[RiskFactor, ...]
     ) -> int:
 
-        raw_score = sum(
+        total_score = sum(
             factor.points
             for factor in factors
         )
 
         return min(
-            self.config.max_risk_score,
-            raw_score
+            total_score,
+            self.config.max_risk_score
         )
 
     # --------------------------------------------------
@@ -130,21 +135,7 @@ class RiskScoringEngine:
         score: int
     ) -> RiskLevel:
 
-        if (
-            score
-            >= self.config.high_risk_threshold
-        ):
-
-            return RiskLevel.HIGH
-
-        if (
-            score
-            >= self.config.medium_risk_threshold
-        ):
-
-            return RiskLevel.MEDIUM
-
-        return RiskLevel.LOW
+        return self.policy.classify(score)
 
     # --------------------------------------------------
     # Perform complete risk evaluation
@@ -167,9 +158,13 @@ class RiskScoringEngine:
 
         level = self._classify_score(score)
 
-        return RiskAssessmentResult(
+        assessment = RiskAssessmentResult(
             risk_score=score,
             risk_level=level,
             risk_factors=factors,
             rule_version=self.config.rule_version
         )
+
+        self.policy.validate_assessment(assessment)
+
+        return assessment
