@@ -358,7 +358,51 @@ Rule version: 1.0.0
 - Custom configuration verification.
 - Transaction state preservation verification.
 
-- [ ] 7.7 Risk scoring engine
+- [X] 7.7 Risk scoring engine
+
+## 16. Risk Scoring Engine
+
+### Module
+
+- app/fraud/risk_engine.py
+
+### Components
+
+- RiskRule
+- RISK_RULES
+- RiskScoringEngine
+
+### Implemented Features
+
+- Centralized fraud rule registration.
+- Deterministic rule evaluation.
+- Weighted risk factor aggregation.
+- Maximum risk score enforcement.
+- Configurable risk classification.
+- Policy version preservation.
+- Immutable assessment results.
+- Fail-closed exception propagation.
+- JSON-compatible assessment serialization.
+
+### Risk Classification
+
+- LOW: 0-29
+- MEDIUM: 30-69
+- HIGH: 70-100
+
+Classification thresholds are configurable.
+
+### Testing
+
+- 45 risk engine unit tests.
+- Individual rule evaluation verification.
+- Classification boundary verification.
+- Multiple risk factor aggregation.
+- Maximum score enforcement.
+- Custom configuration verification.
+- Deterministic evaluation verification.
+- Fail-closed behavior verification.
+
 - [ ] 7.8 Risk classification and decision policy
 - [ ] 7.9 Fraud assessment service
 - [ ] 7.10 Transfer workflow integration

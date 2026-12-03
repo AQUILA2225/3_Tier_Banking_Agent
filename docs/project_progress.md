@@ -483,7 +483,20 @@ conditional aggregation, transaction velocity,
 historical averages, failed transfer analysis,
 recipient history and UTC time-window validation.
 
-- [ ] 7.7 Risk scoring engine
+- [X] 7.7 Risk scoring engine
+
+### Step 7.7 Verification
+
+- New risk engine unit tests: 45
+- Unit and API tests: 1031
+- PostgreSQL integration tests: 542
+- Total automated tests: 1573
+
+Centralized fraud risk scoring engine implemented
+with deterministic rule evaluation, weighted score
+aggregation, score capping, configurable risk
+classification and fail-closed behavior.
+
 - [ ] 7.8 Risk classification and decision policy
 - [ ] 7.9 Fraud assessment service
 - [ ] 7.10 Transfer workflow integration
