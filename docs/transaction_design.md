@@ -687,3 +687,51 @@ Financial execution and approval remain internal.
 - Pagination.
 - CSRF protection.
 - Response security.
+
+## 25. Concurrent Transfer and Rollback Testing
+
+### Test Module
+
+- tests/integration/test_concurrent_transfers.py
+
+### Testing Architecture
+
+- Independent SQLAlchemy sessions.
+- Independent PostgreSQL connections.
+- ThreadPoolExecutor worker threads.
+- Barrier-based worker synchronization.
+- Real database commits and rollbacks.
+- PostgreSQL backend PID verification.
+- Bounded lock and statement waits.
+- Scoped test data cleanup.
+
+### Verified Scenarios
+
+- Concurrent identical transfer requests.
+- Conflicting idempotency requests.
+- Concurrent duplicate transaction execution.
+- Concurrent insufficient balance protection.
+- Concurrent valid transfers.
+- Opposite-direction transfers.
+- Atomic rollback after audit failure.
+- Concurrent retry after confirmed rollback.
+
+### Financial Integrity
+
+- Duplicate debit prevention.
+- Negative balance prevention.
+- Combined balance conservation.
+- Transaction status consistency.
+- Duplicate audit prevention.
+
+### Database Safety
+
+- Isolated PostgreSQL test database.
+- Explicit database and user verification.
+- No development database modifications.
+- No shared table truncation.
+
+### Testing
+
+- 8 concurrent transfer and rollback tests.
+- Five repeated test runs.

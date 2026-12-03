@@ -334,7 +334,20 @@ idempotent transfer initiation, customer-owned
 transaction history, status retrieval and
 CSRF protection.
 
-- [ ] 6.11 Concurrent transfer and rollback testing
+- [x] 6.11 Concurrent transfer and rollback testing
+
+### Step 6.11 Verification
+
+- Unit and API tests: 627
+- PostgreSQL integration tests: 407
+- Total automated tests: 1034
+- Repeated concurrency test runs: 5
+
+Concurrent transfer testing implemented using
+independent PostgreSQL connections, real commits,
+duplicate execution prevention, balance conservation,
+row locking and atomic rollback verification.
+
 - [ ] 6.12 Full integration and authorization testing
 - [ ] 6.13 Final verification and documentation
 
