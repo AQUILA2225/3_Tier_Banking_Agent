@@ -32,19 +32,17 @@ from app.services.transfer_validation_service import (
 from app.workflows.transaction_states import (
     TransactionStateMachine
 )
-
+from app.fraud.execution_guard import FraudExecutionGuard
 
 class TransferExecutionService:
 
     def __init__(self, db: Session):
 
         self.db = db
-
         self.accounts = AccountRepository(db)
-
         self.transactions = TransactionRepository(db)
-
         self.validation = TransferValidationService(db)
+        self.fraud_guard = FraudExecutionGuard(db)
 
     # --------------------------------------------------
     # Transactional audit logging
@@ -135,6 +133,10 @@ class TransferExecutionService:
                     "Transaction is not approved "
                     "for execution."
                 )
+                
+            # Mandatory fraud execution protection.
+
+            self.fraud_guard.validate(transaction)
 
             # 4. Reconstruct request from persisted data.
 

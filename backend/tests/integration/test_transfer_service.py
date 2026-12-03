@@ -27,14 +27,12 @@ from app.models import (
 from app.repositories.transaction_repository import (
     TransactionRepository
 )
-
 from app.schemas.transaction import TransferRequest
-
 from app.services.transfer_service import TransferService
-
 from app.services.transfer_idempotency_service import (
     IdempotencyConflictException
 )
+from tests.integration.approval_helpers import approve_for_test
 
 
 pytestmark = pytest.mark.integration
@@ -155,23 +153,10 @@ def initiate(service, banking_data, transfer_request):
 def approved_transaction(db_session, initiate):
 
     result = initiate()
-
     transaction_id = result.transaction.id
-
-    # Internal test-only approval.
-    # This is not a public approval mechanism.
-
     with db_session.begin():
-
-        TransactionRepository(
-            db_session
-        ).update_status(
-            transaction_id=transaction_id,
-            target_status=TransactionStatus.APPROVED
-        )
-
+        approve_for_test(db_session, transaction_id)
     return transaction_id
-
 
 @pytest.fixture
 def execute(service, banking_data):

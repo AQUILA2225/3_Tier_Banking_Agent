@@ -126,7 +126,6 @@ HistoricalAverage = Annotated[
     )
 ]
 
-
 def validate_utc_timestamp(
     value: datetime
 ) -> datetime:
@@ -139,7 +138,6 @@ def validate_utc_timestamp(
 
     return value
 
-
 def validate_nonzero_uuid(value: UUID) -> UUID:
 
     if value.int == 0:
@@ -150,11 +148,9 @@ def validate_nonzero_uuid(value: UUID) -> UUID:
 
     return value
 
-
 # --------------------------------------------------
 # Individual triggered risk factor
 # --------------------------------------------------
-
 class RiskFactor(BaseModel):
 
     model_config = ConfigDict(

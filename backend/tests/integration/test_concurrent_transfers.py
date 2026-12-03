@@ -19,17 +19,17 @@ from app.models import (
     Beneficiary,
     Transaction,
     TransactionStatus,
-    AuditLog
+    AuditLog,
+    Review,
+    FraudAssessment
 )
 
 from app.repositories.transaction_repository import (
     TransactionRepository
 )
-
 from app.schemas.transaction import TransferRequest
-
 from app.services.transfer_service import TransferService
-
+from tests.integration.approval_helpers import approve_for_test
 
 pytestmark = pytest.mark.integration
 
@@ -212,6 +212,35 @@ def banking_data(test_engine):
                         delete(AuditLog).where(
                             AuditLog.user_id.in_(
                                 user_ids
+                            )
+                        )
+                    )
+                    reviewer_ids = db.scalars(
+                        select(Review.reviewer_id).where(
+                            Review.transaction_id.in_(transaction_ids),
+                            Review.reviewer_id.is_not(None)
+                        )
+                    ).all()
+
+                    db.execute(
+                        delete(Review).where(
+                            Review.transaction_id.in_(
+                                transaction_ids
+                            )
+                        )
+                    )
+                    if reviewer_ids:
+                        db.execute(
+                            delete(User).where(
+                                User.id.in_(reviewer_ids),
+                                User.role == UserRole.REVIEWER.value
+                            )
+                    )
+
+                    db.execute(
+                        delete(FraudAssessment).where(
+                            FraudAssessment.transaction_id.in_(
+                                transaction_ids
                             )
                         )
                     )
@@ -416,16 +445,8 @@ def create_approved_transaction(
         transaction_id = result.transaction.id
 
         with db.begin():
-
-            TransactionRepository(
-                db
-            ).update_status(
-                transaction_id=transaction_id,
-                target_status=TransactionStatus.APPROVED
-            )
-
+            approve_for_test(db, transaction_id)
     return transaction_id
-
 
 # --------------------------------------------------
 # Verification helpers
@@ -1072,4 +1093,78 @@ def test_concurrent_retry_after_rollback(
     assert_total_balance_preserved(
         test_engine,
         banking_data
+    )
+    
+def test_concurrent_fraud_assessment_creation(
+    test_engine,
+    banking_data
+):
+
+    from app.services.fraud_assessment_service import (
+        FraudAssessmentService
+    )
+
+    from app.services.transfer_idempotency_service import (
+        TransferIdempotencyService
+    )
+
+    user_id = banking_data["customer_id"]
+
+    request = build_request(banking_data)
+
+    with create_session(test_engine) as db:
+
+        with db.begin():
+
+            result = TransferIdempotencyService(
+                db
+            ).create_or_get(
+                user_id=user_id,
+                request=request
+            )
+
+            transaction_id = result.transaction.id
+
+    def assess(db):
+
+        return FraudAssessmentService(db).assess(
+            user_id=user_id,
+            transaction_id=transaction_id
+        )
+
+    first, second = run_concurrently(
+        test_engine,
+        [assess, assess]
+    )
+
+    assert first.assessment.id == second.assessment.id
+
+    assert sorted([
+        first.created,
+        second.created
+    ]) == [False, True]
+
+    with create_session(test_engine) as db:
+
+        assessment_count = db.scalar(
+            select(func.count(FraudAssessment.id)).where(
+                FraudAssessment.transaction_id
+                == transaction_id
+            )
+        )
+
+        assert assessment_count == 1
+
+    assert count_audits(
+        test_engine,
+        transaction_id,
+        "FRAUD_ASSESSMENT_CREATED"
+    ) == 1
+
+    assert read_balances(
+        test_engine,
+        banking_data
+    ) == (
+        Decimal("100000.00"),
+        Decimal("100000.00")
     )

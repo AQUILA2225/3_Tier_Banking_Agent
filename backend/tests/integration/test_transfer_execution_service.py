@@ -40,7 +40,7 @@ from app.services.transfer_execution_service import (
 from app.services.transfer_idempotency_service import (
     TransferIdempotencyService
 )
-
+from tests.integration.approval_helpers import approve_for_test
 
 pytestmark = pytest.mark.integration
 
@@ -157,8 +157,9 @@ def create_intent(db_session, banking_data):
 
             transaction_id = result.transaction.id
 
-            if status != TransactionStatus.PENDING:
-
+            if status == TransactionStatus.APPROVED:
+                approve_for_test(db_session, transaction_id)
+            elif status != TransactionStatus.PENDING:
                 TransactionRepository(
                     db_session
                 ).update_status(
@@ -170,19 +171,13 @@ def create_intent(db_session, banking_data):
                         else None
                     )
                 )
-
         return transaction_id, request
-
     return factory
-
 
 @pytest.fixture
 def approved_transaction(create_intent):
-
     transaction_id, _ = create_intent()
-
     return transaction_id
-
 
 @pytest.fixture
 def execute(service, banking_data):
