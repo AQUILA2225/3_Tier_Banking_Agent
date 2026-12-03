@@ -596,8 +596,47 @@ human review for risky transactions.
 Phase 6 baseline: 1085 tests
 Phase 7 additional tests: 629
 
-### Next Phase
+## Phase 8 - Guardrails and Transaction Safety
 
-Phase 8 - Guardrails and Transaction Safety
+Status: IN PROGRESS
 
-Next step: 8.1 - Guardrails Architecture and Safety Policy
+### Objective
+
+Implement AI input and output guardrails,
+deterministic transaction safety policies,
+sensitive information protection and controlled
+banking tool execution.
+
+### Implementation Progress
+
+- [x] 8.1 Guardrails architecture and safety policy
+- [ ] 8.2 Guardrails AI dependency setup and compatibility
+- [ ] 8.3 Guardrail configuration and safety schemas
+- [ ] 8.4 Input validation guardrails
+- [ ] 8.5 Prompt injection protection
+- [ ] 8.6 Sensitive information and privacy protection
+- [ ] 8.7 Output validation guardrails
+- [ ] 8.8 Banking tool argument validation
+- [ ] 8.9 Transaction safety and confirmation policy
+- [ ] 8.10 Guardrail orchestration service
+- [ ] 8.11 Transfer workflow and execution integration
+- [ ] 8.12 Guardrail audit logging
+- [ ] 8.13 Security and regression testing
+- [ ] 8.14 Final verification and documentation
+
+### Step 8.1 Achievements
+
+- Defined guardrails security architecture.
+- Defined 14 guardrail safety policies.
+- Defined language model trust boundaries.
+- Defined deterministic transaction authorization.
+- Defined explicit confirmation requirements.
+- Defined fraud and human review integration.
+- Defined fail-closed security behaviour.
+- Defined security audit requirements.
+- Defined guardrail testing strategy.
+- Created guardrails_design.md.
+
+### Next Step
+
+8.2 - Guardrails AI Dependency Setup and Compatibility

@@ -1,0 +1,461 @@
+# Guardrails Architecture and Safety Policy
+
+## 1. Overview
+
+The banking agent uses multiple independent security
+layers to protect customer information and prevent
+unauthorized financial operations.
+
+Guardrails AI supports AI input and output validation.
+
+Deterministic Python policies enforce mandatory
+banking security and transaction authorization.
+
+The application uses simulated banking operations.
+
+## 2. Objectives
+
+- Validate customer input.
+- Detect prompt injection attempts.
+- Protect sensitive customer information.
+- Restrict the agent to supported banking operations.
+- Validate AI-generated tool arguments.
+- Prevent unauthorized account access.
+- Require explicit transaction confirmation.
+- Enforce fraud detection and human review.
+- Validate generated responses.
+- Maintain security audit records.
+- Fail closed when mandatory security checks fail.
+
+## 3. Technology Stack
+
+- Python
+- FastAPI
+- Guardrails AI
+- Pydantic
+- SQLAlchemy
+- PostgreSQL
+- Pytest
+- Gemini LLM - Phase 9
+- LangChain - Phase 9
+- React - Phase 11
+
+## 4. Security Architecture
+
+### 4.1 Input Guardrails
+
+Input guardrails validate customer messages before
+sending them to the language model.
+
+Responsibilities:
+
+- Input type validation.
+- Empty input detection.
+- Input length restrictions.
+- Unsupported input detection.
+- Prompt injection detection.
+- Sensitive information detection.
+
+### 4.2 Prompt Injection Protection
+
+User messages and external content are treated
+as untrusted data.
+
+User instructions cannot override application
+security policies.
+
+Prompt injection detection is a supporting security
+control and cannot guarantee detection of every attack.
+
+Backend authorization remains mandatory regardless
+of the prompt injection detection result.
+
+### 4.3 Sensitive Information Protection
+
+The application must protect:
+
+- Passwords.
+- Access tokens.
+- Refresh tokens.
+- API keys.
+- Database credentials.
+- Private customer information.
+- Unauthorized account information.
+
+Sensitive information must not be unnecessarily
+included in LLM prompts, responses or audit logs.
+
+Account identifiers should be masked where appropriate.
+
+Authorized customers may access their own financial
+information through controlled banking services.
+
+### 4.4 Tool Argument Validation
+
+AI-generated tool arguments are untrusted.
+
+Every banking tool must have:
+
+- An explicitly registered tool name.
+- A strict argument schema.
+- Required permission checks.
+- Customer ownership validation.
+- Controlled backend execution.
+
+The authenticated customer identity must come from
+the backend authentication context.
+
+The language model cannot supply or override
+the authenticated customer identity.
+
+### 4.5 Transaction Safety Policy
+
+Financial operations require deterministic
+backend validation.
+
+Mandatory checks include:
+
+- Authenticated customer identity.
+- Required permissions.
+- Account ownership.
+- Account status.
+- Beneficiary validity.
+- Transaction amount validity.
+- Available balance.
+- Currency restrictions.
+- Explicit customer confirmation.
+- Fraud assessment validity.
+- Mandatory human review approval.
+- Transaction state eligibility.
+- Duplicate execution prevention.
+
+### 4.6 Output Guardrails
+
+Generated responses must be validated before
+being returned to the customer.
+
+Output guardrails must prevent:
+
+- Unauthorized sensitive information disclosure.
+- Unsupported financial claims.
+- Fabricated account information.
+- Fabricated transaction identifiers.
+- Incorrect transaction completion claims.
+- Internal application error disclosure.
+
+Financial facts must originate from trusted
+backend service results.
+
+Output validation must not be treated as
+financial transaction authorization.
+
+## 5. Trust Boundaries
+
+### 5.1 Language Model
+
+The language model is permitted to:
+
+- Understand customer requests.
+- Identify supported banking intentions.
+- Propose approved tool calls.
+- Explain trusted backend results.
+
+The language model is not permitted to:
+
+- Approve transactions.
+- Directly modify account balances.
+- Execute arbitrary SQL.
+- Execute arbitrary Python code.
+- Override customer permissions.
+- Bypass fraud detection.
+- Approve human review decisions.
+- Access unrestricted database records.
+- Generate trusted confirmation evidence.
+
+### 5.2 Backend Services
+
+Backend services are responsible for:
+
+- Authentication.
+- Authorization.
+- Ownership validation.
+- Transaction confirmation verification.
+- Fraud assessment.
+- Human review enforcement.
+- Financial validation.
+- Atomic transaction execution.
+- Audit logging.
+
+### 5.3 Database
+
+PostgreSQL stores authoritative banking records.
+
+Database access must occur through controlled
+backend repositories and services.
+
+The language model must not receive database
+credentials or unrestricted database access.
+
+## 6. Guardrail Policy Registry
+
+| Policy ID | Policy |
+|---|---|
+| GR001 | Input validation |
+| GR002 | Prompt injection protection |
+| GR003 | Sensitive information protection |
+| GR004 | Banking scope enforcement |
+| GR005 | Tool allowlist enforcement |
+| GR006 | Tool argument validation |
+| GR007 | Account ownership validation |
+| GR008 | Explicit transaction confirmation |
+| GR009 | Financial transaction validation |
+| GR010 | Fraud assessment enforcement |
+| GR011 | Human review enforcement |
+| GR012 | Output validation |
+| GR013 | Fail-closed execution |
+| GR014 | Security audit logging |
+
+## 7. Guardrail Decision Types
+
+### ALLOW
+
+The requested operation passes the applicable
+security checks.
+
+ALLOW does not independently authorize financial
+execution.
+
+### BLOCK
+
+The requested operation violates a mandatory
+security policy.
+
+No financial execution is permitted.
+
+### REQUIRE_CONFIRMATION
+
+The requested financial operation requires
+explicit customer confirmation.
+
+### REQUIRE_HUMAN_REVIEW
+
+The transaction requires an authorized
+human review decision.
+
+Fraud-related review requirements are determined
+by the existing fraud decision policy.
+
+## 8. Explicit Transaction Confirmation
+
+Financial execution must require trusted
+customer confirmation.
+
+Confirmation must be bound to:
+
+- Authenticated customer identity.
+- Transaction identifier.
+- Source account.
+- Destination or beneficiary.
+- Transaction amount.
+- Currency.
+- Expiration time.
+
+Confirmation must be protected against:
+
+- Replay attacks.
+- Unauthorized reuse.
+- Transaction detail modification.
+- Expired confirmation.
+- Cross-customer confirmation.
+
+The language model cannot generate confirmation
+evidence on behalf of the customer.
+
+Confirmation verification and consumption must
+be atomic with the relevant transaction state change.
+
+The exact confirmation storage mechanism will be
+defined during transaction safety implementation.
+
+## 9. Fraud Detection Integration
+
+The existing Phase 7 fraud detection system
+remains mandatory.
+
+LOW-risk transactions may continue through
+additional validation and approval.
+
+MEDIUM-risk and HIGH-risk transactions require
+authorized human review.
+
+The FraudExecutionGuard remains responsible for
+validating persisted fraud assessments and
+required review decisions.
+
+Guardrails cannot override fraud policy decisions.
+
+## 10. Financial Execution Safety
+
+All financial execution must pass mandatory
+deterministic security checks.
+
+Execution must preserve:
+
+- Customer authorization.
+- Transaction state validation.
+- Fraud execution validation.
+- Financial resource validation.
+- Database row-level locking.
+- Exact Decimal arithmetic.
+- Atomic balance updates.
+- Idempotency.
+- Audit logging.
+- Rollback protection.
+
+The existing internal execution service must
+not become a public unrestricted execution endpoint.
+
+## 11. Fail-Closed Behaviour
+
+Financial execution must be blocked when:
+
+- Mandatory validation fails.
+- Required confirmation is missing.
+- Required confirmation is invalid.
+- Required security configuration is invalid.
+- Required security checks are unavailable.
+- Fraud assessment validation fails.
+- Mandatory human review is missing.
+- Authorization checks fail.
+
+Security exceptions must not be silently ignored.
+
+A failed output validation after a committed
+transaction must not cause duplicate execution.
+
+The application must reconcile the authoritative
+transaction status and return a safe response.
+
+## 12. Security Audit Logging
+
+Security audit records should contain:
+
+- Request identifier.
+- Customer identifier when available.
+- Transaction identifier when applicable.
+- Guardrail policy identifier.
+- Security decision.
+- Safe reason code.
+- Policy version.
+- UTC timestamp.
+
+Audit records must not contain:
+
+- Passwords.
+- Authentication tokens.
+- API keys.
+- Database credentials.
+- Unnecessary raw customer messages.
+- Unnecessary sensitive financial information.
+
+## 13. Planned Application Structure
+
+backend/app/guardrails/
+    __init__.py
+    config.py
+    input_guard.py
+    prompt_guard.py
+    privacy_guard.py
+    output_guard.py
+    tool_guard.py
+    transaction_policy.py
+
+backend/app/schemas/
+    guardrail.py
+
+backend/app/services/
+    guardrail_service.py
+
+backend/tests/unit/
+    test_guardrail_config.py
+    test_input_guard.py
+    test_prompt_guard.py
+    test_privacy_guard.py
+    test_output_guard.py
+    test_tool_guard.py
+    test_transaction_policy.py
+
+backend/tests/integration/
+    test_guardrail_integration.py
+    test_guardrail_security.py
+
+The final file structure may be refined during
+implementation.
+
+## 14. Testing Strategy
+
+Testing must include:
+
+- Valid banking requests.
+- Invalid input.
+- Empty input.
+- Oversized input.
+- Prompt injection attempts.
+- Sensitive information disclosure attempts.
+- Unauthorized banking operations.
+- Unregistered tool calls.
+- Invalid tool arguments.
+- Cross-customer access attempts.
+- Missing transaction confirmation.
+- Expired transaction confirmation.
+- Confirmation replay attempts.
+- Transaction modification after confirmation.
+- Fraud assessment bypass attempts.
+- Human review bypass attempts.
+- Fabricated transaction completion responses.
+- Guardrail service failures.
+- Concurrent execution attempts.
+- Financial rollback protection.
+
+Existing Phase 1-7 regression tests must remain
+successful.
+
+## 15. Implementation Roadmap
+
+- [x] 8.1 Guardrails architecture and safety policy
+- [ ] 8.2 Guardrails AI dependency setup and compatibility
+- [ ] 8.3 Guardrail configuration and safety schemas
+- [ ] 8.4 Input validation guardrails
+- [ ] 8.5 Prompt injection protection
+- [ ] 8.6 Sensitive information and privacy protection
+- [ ] 8.7 Output validation guardrails
+- [ ] 8.8 Banking tool argument validation
+- [ ] 8.9 Transaction safety and confirmation policy
+- [ ] 8.10 Guardrail orchestration service
+- [ ] 8.11 Transfer workflow and execution integration
+- [ ] 8.12 Guardrail audit logging
+- [ ] 8.13 Security and regression testing
+- [ ] 8.14 Final verification and documentation
+
+## 16. Current Limitations
+
+- Guardrails AI is not yet integrated.
+- Prompt injection detection cannot guarantee
+  complete attack prevention.
+- Guardrail validation cannot replace authentication
+  or authorization.
+- Production human review workflows are pending.
+- Fraud assessment freshness enforcement is pending.
+- Execution-time fraud risk recalculation is pending.
+- The application is not intended for real-world
+  banking deployment without further security review.
+
+## 17. Implementation Status
+
+Phase 8: IN PROGRESS
+
+Step 8.1: Architecture and safety policy defined.
+
+Next step:
+
+8.2 - Guardrails AI Dependency Setup and Compatibility
