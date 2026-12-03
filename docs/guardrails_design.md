@@ -459,3 +459,61 @@ Step 8.1: Architecture and safety policy defined.
 Next step:
 
 8.2 - Guardrails AI Dependency Setup and Compatibility
+
+## 18. Guardrails AI Dependency Integration
+
+### Installed Version
+
+Guardrails AI: 0.11.0
+
+### Environment
+
+- Python 3.12.6
+- pip 26.3
+- Windows
+- pip-tools dependency management
+
+### Dependency Management
+
+Guardrails AI is declared as a pinned production
+dependency in requirements.in.
+
+Production and development dependency lock files
+are generated using pip-tools.
+
+### Compatibility
+
+Dependency resolution was verified before installation.
+
+Runtime compatibility is verified through package
+imports, Pydantic integration, structured output
+validation and existing regression tests.
+
+### Smoke Tests
+
+File: tests/unit/test_guardrails_dependency.py
+
+- Guardrails AI version verification.
+- Guardrails AI import verification.
+- Pydantic structured output validation.
+- Missing required field rejection.
+
+### Security Considerations
+
+Guardrails AI does not replace deterministic
+backend authorization or transaction validation.
+
+No external LLM provider is configured in this step.
+
+No Guardrails Hub validators are installed.
+
+Telemetry and external service access must be
+controlled before processing customer information.
+
+### Implementation Status
+
+Step 8.2: COMPLETED
+
+Next step:
+
+8.3 - Guardrail Configuration and Safety Schemas
