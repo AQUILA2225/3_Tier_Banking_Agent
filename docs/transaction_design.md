@@ -338,3 +338,51 @@ modifying database records or account balances.
 
 Future services must enforce state transitions
 inside controlled database transactions.
+
+## 18. Transaction Repository
+
+### Module
+
+- app/repositories/transaction_repository.py
+
+### Implemented Methods
+
+- create()
+- get_by_id()
+- get_by_id_and_user_id()
+- get_by_idempotency_key()
+- list_by_user_id()
+- count_by_user_id()
+- update_status()
+
+### Database Access Rules
+
+- New transactions start in PENDING state.
+- Transaction currency is INR.
+- Customer queries enforce resource ownership.
+- Idempotency lookup is scoped to the customer.
+- Transaction history supports pagination.
+- Maximum page size is 100 records.
+- Records are ordered by created_at and ID descending.
+- Status updates acquire row-level locks.
+- State transitions use TransactionStateMachine.
+- FAILED transactions require a failure code.
+
+### Transaction Management
+
+The repository uses flush() without committing.
+
+The service layer controls transaction boundaries,
+authorization, financial operations and audit logging.
+
+The repository does not modify account balances.
+
+### Testing
+
+- 36 PostgreSQL integration tests.
+- Ownership-aware retrieval.
+- Idempotency uniqueness.
+- Pagination and deterministic ordering.
+- Controlled state transitions.
+- Balance preservation.
+- Database rollback verification.
