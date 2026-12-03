@@ -459,7 +459,64 @@ assessment consistency validation to RiskPolicy.
 - Custom configuration verification.
 - Mandatory human review verification.
 
-- [ ] 7.9 Fraud assessment service
+- [X] 7.9 Fraud assessment service
+
+## 18. Fraud Assessment Service
+
+### Module
+
+- app/services/fraud_assessment_service.py
+
+### Components
+
+- FraudAssessmentService
+- FraudAssessmentOutcome
+
+### Implemented Features
+
+- Centralized fraud assessment orchestration.
+- Customer authorization and ownership validation.
+- Transaction eligibility validation.
+- Customer and transaction row-level locking.
+- Source account balance locking.
+- Duplicate assessment prevention.
+- Existing assessment reuse.
+- Risk context construction.
+- Deterministic risk scoring.
+- Risk policy validation.
+- PostgreSQL assessment persistence.
+- Atomic fraud assessment audit logging.
+- Caller-controlled transaction support.
+- Automatic rollback on standalone failure.
+
+### Audit Event
+
+- FRAUD_ASSESSMENT_CREATED
+
+### Lock Order
+
+Customer -> Transaction -> Source account
+
+### Security Requirements
+
+- Only PENDING transactions can be assessed.
+- Multiple assessments require reconciliation.
+- Policy version mismatches stop processing.
+- Failed evaluations must not authorize transfers.
+- Assessment and audit persistence are atomic.
+- No direct account balance modification.
+- No automatic transaction approval.
+
+### Testing
+
+- 37 fraud assessment integration tests.
+- Risk classification verification.
+- Authorization verification.
+- Sequential duplicate prevention verification.
+- Atomic rollback verification.
+- Audit logging verification.
+- Transaction boundary verification.
+
 - [ ] 7.10 Transfer workflow integration
 - [ ] 7.11 Fraud detection and security testing
 - [ ] 7.12 Final verification and documentation
