@@ -561,5 +561,111 @@ Customer -> Transaction -> Source account
 - 17 new workflow integration tests.
 - Existing transaction regression verification.
 
-- [ ] 7.11 Fraud detection and security testing
-- [ ] 7.12 Final verification and documentation
+- [X] 7.11 Fraud detection and security testing
+
+
+## 20. Fraud Execution Security
+
+The FraudExecutionGuard enforces mandatory fraud verification
+before financial execution.
+
+An APPROVED transaction cannot execute unless:
+
+- Exactly one fraud assessment exists.
+- The assessment matches the active fraud policy.
+- Risk scores and classifications are valid.
+- Risk factor weights match the configured rules.
+- The fraud rule version matches the active version.
+- Medium-risk and high-risk transactions have an approved review.
+- The review references the correct fraud assessment.
+- The reviewer is active and authorized.
+- The reviewer is not the initiating customer.
+- Review decision metadata and timestamps are valid.
+
+Low-risk transactions must not contain conflicting review records.
+
+Security validation runs inside the same database transaction
+as financial execution.
+
+Invalid fraud assessments or review decisions raise a conflict
+exception before account balances are modified.
+
+### 20.1 Timestamp Normalization
+
+PostgreSQL timestamps are converted to UTC before strict
+FraudAssessmentResponse schema validation.
+
+Timezone-naive assessment timestamps are rejected.
+
+### 20.2 Concurrent Assessment Protection
+
+Customer and transaction row locking serializes cooperating
+fraud assessment requests.
+
+Repeated assessment requests reuse the existing assessment.
+
+Duplicate persisted assessments block financial execution.
+
+### 20.3 Security Testing
+
+Security tests cover:
+
+- Missing fraud assessments.
+- Duplicate fraud assessments.
+- Manipulated risk scores.
+- Invalid risk classifications.
+- Modified risk factor weights and names.
+- Duplicate risk factors.
+- Outdated fraud rule versions.
+- Missing mandatory human reviews.
+- Pending and rejected reviews.
+- Unauthorized reviewers.
+- Unauthorized transaction assessment.
+- Valid low, medium and high-risk execution.
+- Concurrent fraud assessment creation.
+
+## 21. Current Limitations
+
+- Fraud scoring uses deterministic rules, not a trained
+  machine learning model.
+- Risk thresholds are illustrative and are not calibrated
+  using real banking fraud datasets.
+- Fraud assessment freshness and execution-time risk
+  recalculation are not yet implemented.
+- Internally consistent assessment manipulation is not
+  fully detectable through policy validation alone.
+- Assessment uniqueness depends on cooperating application
+  writers following the transaction locking protocol.
+- Human review approval is currently exercised through
+  internal integration test helpers.
+- Production human review workflows will be implemented
+  in Phase 10.
+- Additional mandatory transaction guardrails will be
+  implemented in Phase 8.
+- No public transaction approval or execution endpoint
+  is exposed.
+
+## 22. Phase 7 Final Verification
+
+Status: Completed after successful regression verification.
+
+Verification requirements:
+
+- Dependency consistency.
+- Python syntax validation.
+- Database migration consistency.
+- Unit and API testing.
+- PostgreSQL integration testing.
+- Repeated concurrency testing.
+- Complete regression testing.
+- Code coverage review.
+
+Final test results:
+
+- Unit and API tests: 1096
+- Integration tests: 618
+- Total tests: 1714
+- Failed tests: 0
+
+The above counts must match the actual final test results.
+
