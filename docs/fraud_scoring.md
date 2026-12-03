@@ -104,7 +104,7 @@ mandatory security components are integrated.
 
 ## 10. Implementation Roadmap
 
-- [x] 7.1 Fraud detection architecture and business rules
+- [ ] 7.1 Fraud detection architecture and business rules
 - [ ] 7.2 Risk scoring configuration
 - [ ] 7.3 Fraud assessment schemas
 - [ ] 7.4 Fraud assessment repository
@@ -178,7 +178,45 @@ Rule version: 1.0.0
 - Invalid configuration rejection.
 - Boundary value validation.
 
-- [ ] 7.3 Fraud assessment schemas
+- [X] 7.3 Fraud assessment schemas
+
+## 12. Fraud Assessment Schemas
+
+### Module
+
+- app/schemas/fraud.py
+
+### Implemented Components
+
+- RiskRuleId
+- RiskFactor
+- RiskContext
+- RiskAssessmentResult
+- FraudAssessmentResponse
+
+### Validation Features
+
+- Supported fraud rule identifiers.
+- Strict risk score and weight validation.
+- Immutable risk factors and assessment results.
+- Nonzero UUID validation.
+- Exact decimal monetary validation.
+- Historical average validation.
+- UTC timestamp validation.
+- Duplicate risk factor prevention.
+- Mutually exclusive amount rules.
+- Risk score and factor consistency.
+- Maximum risk score enforcement.
+- Database response serialization.
+
+### Testing
+
+- 132 fraud schema unit tests.
+- Valid and invalid input verification.
+- Boundary value verification.
+- Cross-field consistency verification.
+- JSON serialization verification.
+
 - [ ] 7.4 Fraud assessment repository
 - [ ] 7.5 Individual fraud detection rules
 - [ ] 7.6 Transaction history and velocity analysis
