@@ -1,11 +1,7 @@
 from uuid import UUID
-
 from sqlalchemy import select, exists
 from sqlalchemy.orm import Session
-
 from app.models import Account
-
-
 class AccountRepository:
 
     def __init__(self, db: Session):

@@ -1,3 +1,4 @@
+
 from dataclasses import dataclass
 from decimal import Decimal
 from uuid import UUID
@@ -267,13 +268,15 @@ class TransferValidationService:
                 "an active database transaction."
             )
 
+        # 1. Validate initiating customer.
+
         self._validate_customer(
             user_id,
             for_update=for_update
         )
 
-        # Check ownership before resolving or locking
-        # destination accounts.
+        # 2. Check source account ownership before
+        # resolving or locking destination accounts.
 
         source = self.accounts.get_by_id_and_user_id(
             account_id=request.source_account_id,
@@ -286,17 +289,45 @@ class TransferValidationService:
                 "Source account not found."
             )
 
+        # 3. Resolve beneficiary without acquiring
+        # a row lock.
+
         beneficiary = self._validate_beneficiary(
             user_id,
             request.beneficiary_id,
-            for_update=for_update
+            for_update=False
         )
+
+        destination_account_id = beneficiary.account_id
+
+        # 4. Retrieve accounts in deterministic UUID
+        # order and acquire locks when requested.
 
         source, destination = self._get_accounts(
             source_account_id=request.source_account_id,
-            destination_account_id=beneficiary.account_id,
+            destination_account_id=destination_account_id,
             for_update=for_update
         )
+
+        # 5. Lock and revalidate beneficiary only
+        # after acquiring account locks.
+
+        if for_update:
+
+            beneficiary = self._validate_beneficiary(
+                user_id,
+                request.beneficiary_id,
+                for_update=True
+            )
+
+            if beneficiary.account_id != destination.id:
+
+                raise BadRequestException(
+                    "Beneficiary destination has changed."
+                )
+
+        # 6. Validate account business rules using
+        # the retrieved account records.
 
         self._validate_accounts(
             user_id,
@@ -304,6 +335,8 @@ class TransferValidationService:
             destination,
             request.amount
         )
+
+        # 7. Return validated transfer context.
 
         return ValidatedTransfer(
             user_id=user_id,

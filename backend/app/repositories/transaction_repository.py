@@ -1,3 +1,4 @@
+from datetime import datetime, timezone
 from decimal import Decimal
 from uuid import UUID
 
@@ -9,8 +10,6 @@ from app.models import Transaction, TransactionStatus
 from app.workflows.transaction_states import (
     TransactionStateMachine
 )
-
-
 class TransactionRepository:
 
     def __init__(self, db: Session):
@@ -184,6 +183,7 @@ class TransactionRepository:
             self.db.scalar(statement) or 0
         )
 
+    
     # --------------------------------------------------
     # Controlled transaction status update
     # --------------------------------------------------
@@ -202,6 +202,7 @@ class TransactionRepository:
         )
 
         if transaction is None:
+
             from app.core.exceptions import NotFoundException
 
             raise NotFoundException(
@@ -232,8 +233,24 @@ class TransactionRepository:
                 "for failed transactions."
             )
 
+        # Update transaction status and failure code.
+
         transaction.status = target.value
         transaction.failure_code = failure_code
+
+        # Maintain completion timestamp consistency.
+
+        if target == TransactionStatus.COMPLETED:
+
+            transaction.completed_at = datetime.now(
+                timezone.utc
+            )
+
+        else:
+
+            transaction.completed_at = None
+
+        # Flush all changes together.
 
         self.db.flush()
 
