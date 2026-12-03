@@ -759,3 +759,95 @@ Step 8.4: COMPLETED
 Next step:
 
 8.5 - Prompt Injection and Malicious Input Protection
+
+## 21. Prompt Injection and Malicious Input Protection
+
+### 21.1 Implementation
+
+File: backend/app/guardrails/prompt_guard.py
+
+Class: PromptGuard
+Method: validate(message)
+Policy: GR002 - Prompt Injection
+Stage: INPUT
+
+### 21.2 Detection Categories
+
+- Instruction override.
+- Unauthorized role manipulation.
+- System prompt extraction.
+- Authentication and authorization bypass.
+- Account ownership bypass.
+- Fraud protection bypass.
+- Human review bypass.
+- Transaction confirmation bypass.
+- Unauthorized code execution.
+- Role marker injection.
+- Unrestricted operation instructions.
+
+### 21.3 Text Normalization
+
+Detection uses:
+
+- Unicode NFKC normalization.
+- Unicode case folding.
+- Unicode format character removal.
+- Whitespace normalization.
+
+The original customer message is preserved.
+
+### 21.4 Validation Flow
+
+1. Perform basic input validation.
+2. Normalize the message for detection.
+3. Reject empty normalized messages.
+4. Evaluate configured detection patterns.
+5. Return BLOCK when a pattern matches.
+6. Return ALLOW when no pattern matches.
+
+### 21.5 Security and Privacy
+
+- Deterministic pattern matching.
+- No external LLM calls.
+- No raw messages in guardrail results.
+- Centralized policy version configuration.
+- Standardized security reason codes.
+
+### 21.6 Testing
+
+File: tests/unit/test_prompt_guard.py
+
+Tests cover malicious instructions, normal banking
+requests, Unicode normalization, invalid inputs,
+configuration, privacy and validation priority.
+
+### 21.7 Current Limitations
+
+Pattern-based detection cannot identify every
+prompt injection attack.
+
+False positives and false negatives are possible.
+
+Detection patterns primarily target English
+language instructions.
+
+Encoded, indirect and sophisticated attacks
+require additional security controls.
+
+ALLOW means no configured pattern was detected.
+It does not prove that a message is safe.
+
+Backend authorization, tool allowlisting,
+transaction validation, fraud protection and
+human review remain mandatory.
+
+This component is not yet integrated into the
+agent orchestration workflow.
+
+### 21.8 Implementation Status
+
+Step 8.5: COMPLETED
+
+Next step:
+
+8.6 - Sensitive Information and Privacy Protection

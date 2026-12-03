@@ -673,7 +673,29 @@ banking tool execution.
 - Added input guardrail unit tests.
 - Verified existing backend regression tests.
 
-- [ ] 8.5 Prompt injection protection
+- [X] 8.5 Prompt injection protection
+
+### Step 8.5 Achievements
+
+- Implemented PromptGuard.
+- Implemented GR002 prompt injection policy.
+- Implemented deterministic attack pattern detection.
+- Implemented Unicode NFKC normalization.
+- Implemented case-insensitive detection.
+- Implemented invisible format character removal.
+- Implemented whitespace normalization.
+- Implemented security bypass detection.
+- Implemented system prompt extraction detection.
+- Implemented unauthorized execution detection.
+- Preserved original customer messages.
+- Implemented safe guardrail result serialization.
+- Added prompt injection unit tests.
+- Verified existing backend regression tests.
+
+### Next Step
+
+8.6 - Sensitive Information and Privacy Protection
+
 - [ ] 8.6 Sensitive information and privacy protection
 - [ ] 8.7 Output validation guardrails
 - [ ] 8.8 Banking tool argument validation
