@@ -735,3 +735,40 @@ Financial execution and approval remain internal.
 
 - 8 concurrent transfer and rollback tests.
 - Five repeated test runs.
+
+## 26. Full Integration and Authorization Testing
+
+### Test Module
+
+- tests/integration/test_transaction_api_integration.py
+
+### Testing Architecture
+
+- FastAPI TestClient.
+- Real JWT authentication.
+- Real permission dependencies.
+- Real transaction services and repositories.
+- Isolated PostgreSQL test database.
+- Independent authentication and business sessions.
+- Savepoint-based test isolation.
+
+### Verified Scenarios
+
+- Transfer initiation and audit persistence.
+- Idempotency and conflicting requests.
+- Financial business rule validation.
+- Customer-specific transaction history.
+- Transaction pagination and status tracking.
+- Cross-customer access prevention.
+- Invalid and expired JWT rejection.
+- Inactive and disabled customer protection.
+- Reviewer and administrator restrictions.
+- CSRF and trusted-origin enforcement.
+- Sensitive request and response protection.
+- Public approval and execution prevention.
+
+### Testing
+
+- 51 PostgreSQL API integration tests.
+- No mocked banking business services.
+- No production database modifications.

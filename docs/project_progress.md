@@ -348,7 +348,20 @@ independent PostgreSQL connections, real commits,
 duplicate execution prevention, balance conservation,
 row locking and atomic rollback verification.
 
-- [ ] 6.12 Full integration and authorization testing
+- [x] 6.12 Full integration and authorization testing
+
+### Step 6.12 Verification
+
+- Unit and API tests: 627
+- PostgreSQL integration tests: 458
+- Total automated tests: 1085
+
+Full transaction API integration verified using
+real JWT authentication, PostgreSQL persistence,
+permission enforcement, customer ownership,
+idempotency, financial validation, audit logging
+and public execution boundary protection.
+
 - [ ] 6.13 Final verification and documentation
 
 ### Starting Baseline
