@@ -217,7 +217,53 @@ Rule version: 1.0.0
 - Cross-field consistency verification.
 - JSON serialization verification.
 
-- [ ] 7.4 Fraud assessment repository
+- [X] 7.4 Fraud assessment repository
+
+## 13. Fraud Assessment Repository
+
+### Module
+
+- app/repositories/fraud_assessment_repository.py
+
+### Repository Methods
+
+- create()
+- get_by_id()
+- get_by_transaction_id()
+- list_by_transaction_id()
+- count_by_transaction_id()
+
+### Features
+
+- PostgreSQL fraud assessment persistence.
+- JSONB risk factor storage.
+- Assessment retrieval by UUID.
+- Latest assessment retrieval.
+- Historical assessment preservation.
+- Deterministic assessment ordering.
+- Pagination and count operations.
+- Optional row-level locking.
+- Transaction-scoped queries.
+- Service-controlled transaction boundaries.
+
+### Security and Integrity
+
+- No direct transaction approval or execution.
+- No account balance modification.
+- No repository-level commits.
+- Foreign key integrity enforcement.
+- Savepoint rollback support.
+- Duplicate assessment prevention deferred
+  to the fraud assessment service.
+
+### Testing
+
+- 39 repository integration tests.
+- Real PostgreSQL database verification.
+- JSONB serialization verification.
+- Historical assessment retrieval verification.
+- Pagination and rollback verification.
+
 - [ ] 7.5 Individual fraud detection rules
 - [ ] 7.6 Transaction history and velocity analysis
 - [ ] 7.7 Risk scoring engine

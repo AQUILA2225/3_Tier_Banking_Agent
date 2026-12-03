@@ -442,7 +442,20 @@ validation, immutable risk factors, transaction
 evaluation context, score consistency and safe
 database response serialization.
 
-- [ ] 7.4 Fraud assessment repository
+- [X] 7.4 Fraud assessment repository
+
+### Step 7.4 Verification
+
+- New repository integration tests: 39
+- Unit and API tests: 945
+- PostgreSQL integration tests: 497
+- Total automated tests: 1442
+
+Fraud assessment repository implemented with
+PostgreSQL persistence, JSONB risk factor storage,
+historical assessment tracking, pagination,
+optional row locking and rollback protection.
+
 - [ ] 7.5 Individual fraud detection rules
 - [ ] 7.6 Transaction history and velocity analysis
 - [ ] 7.7 Risk scoring engine
