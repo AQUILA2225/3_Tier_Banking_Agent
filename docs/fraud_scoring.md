@@ -264,7 +264,46 @@ Rule version: 1.0.0
 - Historical assessment retrieval verification.
 - Pagination and rollback verification.
 
-- [ ] 7.5 Individual fraud detection rules
+- [X] 7.5 Individual fraud detection rules
+
+## 14. Individual Fraud Detection Rules
+
+### Module
+
+- app/fraud/risk_rules.py
+
+### Implemented Rules
+
+- FR001: High transaction amount.
+- FR002: Very high transaction amount.
+- FR003: High balance utilization.
+- FR004: New beneficiary.
+- FR005: High transaction velocity.
+- FR006: High daily transaction frequency.
+- FR007: Unusual transaction amount.
+- FR008: Repeated failed transfers.
+- FR009: First-time recipient.
+
+### Implementation Features
+
+- Deterministic rule evaluation.
+- Independent rule functions.
+- Configurable thresholds and weights.
+- Mutually exclusive amount rules.
+- Decimal-based monetary calculations.
+- Zero balance handling.
+- Minimum historical activity requirements.
+- Explainable risk factors.
+- Privacy-safe risk explanations.
+
+### Testing
+
+- 41 fraud rule unit tests.
+- Boundary value verification.
+- Custom rule weight verification.
+- Custom amount threshold verification.
+- Deterministic evaluation verification.
+
 - [ ] 7.6 Transaction history and velocity analysis
 - [ ] 7.7 Risk scoring engine
 - [ ] 7.8 Risk classification and decision policy

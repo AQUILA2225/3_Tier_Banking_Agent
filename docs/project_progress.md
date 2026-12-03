@@ -456,7 +456,19 @@ PostgreSQL persistence, JSONB risk factor storage,
 historical assessment tracking, pagination,
 optional row locking and rollback protection.
 
-- [ ] 7.5 Individual fraud detection rules
+- [X] 7.5 Individual fraud detection rules
+
+### Step 7.5 Verification
+
+- New fraud rule unit tests: 41
+- Unit and API tests: 986
+- PostgreSQL integration tests: 497
+- Total automated tests: 1483
+
+All nine fraud detection rules implemented with
+deterministic evaluation, configurable thresholds,
+weighted risk factors and boundary validation.
+
 - [ ] 7.6 Transaction history and velocity analysis
 - [ ] 7.7 Risk scoring engine
 - [ ] 7.8 Risk classification and decision policy
