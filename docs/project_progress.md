@@ -267,7 +267,19 @@ customer authorization, resource ownership,
 account status validation, monetary business
 rules and deterministic account locking.
 
-- [ ] 6.6 Idempotency and duplicate transfer prevention
+- [x] 6.6 Idempotency and duplicate transfer prevention
+
+### Step 6.6 Verification
+
+- Unit and API tests: 581
+- PostgreSQL integration tests: 313
+- Total automated tests: 894
+
+Transfer idempotency implemented with normalized
+request comparison, customer isolation, safe
+retries, duplicate insertion recovery and
+transaction rollback protection.
+
 - [ ] 6.7 Atomic fund transfer execution
 - [ ] 6.8 Transfer orchestration service
 - [ ] 6.9 Transaction history and status service

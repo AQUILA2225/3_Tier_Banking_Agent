@@ -437,3 +437,48 @@ create transactions or commit database changes.
 - Balance preservation.
 - Transaction boundary verification.
 - Deterministic lock ordering verification.
+
+## 20. Transfer Idempotency Service
+
+### Module
+
+- app/services/transfer_idempotency_service.py
+
+### Implemented Components
+
+- IdempotencyResult
+- IdempotencyConflictException
+- TransferIdempotencyService
+
+### Idempotency Rules
+
+- Idempotency keys are scoped to customers.
+- Same key and normalized payload return the
+  existing transaction.
+- Same key and different payload return HTTP 409.
+- Different keys represent independent intents.
+- Existing requests are resolved before mutable
+  account and beneficiary validation.
+- Customer authorization is required for retries.
+
+### Database Safety
+
+- Customer row locking serializes initiation.
+- Database uniqueness prevents duplicate records.
+- Savepoints support duplicate insertion recovery.
+- Unrelated integrity errors are propagated.
+- The caller controls transaction commits.
+
+### Financial Safety
+
+The service creates PENDING transactions only.
+It does not approve transactions or modify balances.
+
+### Testing
+
+- 30 PostgreSQL integration tests.
+- Request replay and payload normalization.
+- Conflicting payload detection.
+- Customer isolation.
+- Database uniqueness conflict recovery.
+- Transaction rollback and balance preservation.
