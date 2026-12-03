@@ -542,3 +542,63 @@ authorization are integrated.
 - Execution-time business validation.
 - Audit logging and atomic rollback.
 - Deterministic lock ordering.
+
+## 22. Transfer Orchestration Service
+
+### Module
+
+- app/services/transfer_service.py
+
+### Implemented Component
+
+- TransferService
+
+### Implemented Methods
+
+- initiate_transfer()
+- _execute_approved_transfer()
+- _mark_execution_failed()
+- _record_audit()
+- _require_clean_session()
+
+### Transfer Initiation
+
+- Customer authorization.
+- Idempotent transaction creation.
+- Financial business rule validation.
+- PENDING transaction persistence.
+- Transactional initiation audit logging.
+- Duplicate request replay.
+
+### Execution Orchestration
+
+- Delegates financial execution to
+  TransferExecutionService.
+- Revalidates known financial failures.
+- Records controlled FAILED transitions.
+- Preserves atomic transaction boundaries.
+- Does not automatically retry database errors.
+
+### Audit Events
+
+- TRANSFER_INITIATED
+- TRANSFER_COMPLETED
+- TRANSFER_FAILED
+
+### Security Boundary
+
+Public transfer initiation creates PENDING
+transactions only.
+
+Financial execution remains internal until
+fraud detection, guardrails and human review
+authorization are integrated.
+
+### Testing
+
+- 23 PostgreSQL integration tests.
+- Transfer initiation and idempotency.
+- Transactional audit logging.
+- Internal execution orchestration.
+- Controlled failure handling.
+- Rollback and transaction boundary verification.
