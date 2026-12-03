@@ -307,7 +307,19 @@ idempotent initiation, transactional auditing,
 internal execution coordination, controlled
 failure handling and rollback protection.
 
-- [ ] 6.9 Transaction history and status service
+- [x] 6.9 Transaction history and status service
+
+### Step 6.9 Verification
+
+- Unit and API tests: 581
+- PostgreSQL integration tests: 399
+- Total automated tests: 980
+
+Transaction history and status retrieval implemented
+with customer ownership enforcement, consistent
+pagination, deterministic ordering and secure
+response schemas.
+
 - [ ] 6.10 Transaction and transfer REST APIs
 - [ ] 6.11 Concurrent transfer and rollback testing
 - [ ] 6.12 Full integration and authorization testing

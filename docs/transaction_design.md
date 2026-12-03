@@ -602,3 +602,51 @@ authorization are integrated.
 - Internal execution orchestration.
 - Controlled failure handling.
 - Rollback and transaction boundary verification.
+
+## 23. Transaction History and Status Service
+
+### Module
+
+- app/services/transaction_history_service.py
+
+### Implemented Component
+
+- TransactionHistoryService
+
+### Implemented Methods
+
+- list_transactions()
+- get_transaction()
+
+### Business Rules
+
+- Customer-specific transaction history.
+- Transaction ownership enforcement.
+- Latest transaction status retrieval.
+- Foreign and missing transactions return HTTP 404.
+- Default page size of 20.
+- Maximum page size of 100.
+- Deterministic timestamp and UUID ordering.
+
+### Database Consistency
+
+- Single-statement pagination.
+- Consistent transaction count and page snapshot.
+- LEFT JOIN preserves totals for empty pages.
+- No financial resource locking required.
+
+### Security
+
+- Active customer validation.
+- Customer role enforcement.
+- Internal transaction fields excluded.
+- No account balance modifications.
+
+### Testing
+
+- 37 PostgreSQL integration tests.
+- Transaction history and ownership.
+- Pagination and boundary validation.
+- Transaction status tracking.
+- Customer authorization.
+- Query consistency and financial safety.
