@@ -304,7 +304,60 @@ Rule version: 1.0.0
 - Custom amount threshold verification.
 - Deterministic evaluation verification.
 
-- [ ] 7.6 Transaction history and velocity analysis
+- [X] 7.6 Transaction history and velocity analysis
+
+## 15. Transaction History and Velocity Analysis
+
+### Module
+
+- app/fraud/risk_context.py
+
+### Component
+
+- RiskContextBuilder
+
+### Implemented Features
+
+- Customer-scoped transaction history.
+- Source account balance retrieval.
+- Beneficiary creation timestamp retrieval.
+- Recent transaction velocity analysis.
+- Daily transaction frequency analysis.
+- Failed transaction count analysis.
+- Historical completed transaction count.
+- Historical average amount calculation.
+- Previous recipient detection.
+- Configurable lookback windows.
+- UTC timestamp normalization.
+- Conditional SQL aggregation.
+
+### Integrity Requirements
+
+- Exclude the current transaction.
+- Exclude future transaction records.
+- Exclude other customers' transactions.
+- Count distinct persisted transfer attempts.
+- Use inclusive historical time boundaries.
+- Preserve Decimal monetary precision.
+- Require an active database transaction.
+- Do not modify transaction status or balances.
+
+### Limitations
+
+- Failure time uses updated_at as a proxy.
+- Historical metrics use current persisted states.
+- Full point-in-time reconstruction is not supported.
+- Workflow-level concurrency controls are pending.
+
+### Testing
+
+- 45 PostgreSQL integration tests.
+- Time-window boundary verification.
+- Customer isolation verification.
+- Historical average verification.
+- Custom configuration verification.
+- Transaction state preservation verification.
+
 - [ ] 7.7 Risk scoring engine
 - [ ] 7.8 Risk classification and decision policy
 - [ ] 7.9 Fraud assessment service

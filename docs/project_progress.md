@@ -469,7 +469,20 @@ All nine fraud detection rules implemented with
 deterministic evaluation, configurable thresholds,
 weighted risk factors and boundary validation.
 
-- [ ] 7.6 Transaction history and velocity analysis
+- [X] 7.6 Transaction history and velocity analysis
+
+### Step 7.6 Verification
+
+- New risk context integration tests: 45
+- Unit and API tests: 986
+- PostgreSQL integration tests: 542
+- Total automated tests: 1528
+
+Risk context builder implemented with PostgreSQL
+conditional aggregation, transaction velocity,
+historical averages, failed transfer analysis,
+recipient history and UTC time-window validation.
+
 - [ ] 7.7 Risk scoring engine
 - [ ] 7.8 Risk classification and decision policy
 - [ ] 7.9 Fraud assessment service
