@@ -134,7 +134,50 @@ defined.
 
 Rule version: 1.0.0
 
-- [ ] 7.2 Risk scoring configuration
+- [X] 7.2 Risk scoring configuration
+
+## 11. Risk Scoring Configuration
+
+### Module
+
+- app/fraud/risk_config.py
+
+### Components
+
+- RiskConfig
+- DEFAULT_RISK_CONFIG
+
+### Configuration Features
+
+- Immutable dataclass configuration.
+- Centralized monetary thresholds.
+- Centralized risk rule weights.
+- Configurable transaction time windows.
+- Configurable transaction count thresholds.
+- Risk classification boundaries.
+- Rule version validation.
+- Automatic configuration validation.
+
+### Validation Rules
+
+- Maximum risk score must be 100.
+- Risk classification thresholds must be ordered.
+- Monetary thresholds must be positive finite Decimals.
+- Very high amount threshold must exceed high amount.
+- Balance utilization must be greater than 0 and at most 1.
+- Historical amount multiplier must exceed 1.
+- Time windows and transaction counts must be positive integers.
+- Rule weights must be integers between 1 and 100.
+- Very high amount weight must exceed high amount weight.
+
+### Testing
+
+- 186 configuration unit tests.
+- Default configuration verification.
+- Immutability verification.
+- Invalid configuration rejection.
+- Boundary value validation.
+
 - [ ] 7.3 Fraud assessment schemas
 - [ ] 7.4 Fraud assessment repository
 - [ ] 7.5 Individual fraud detection rules

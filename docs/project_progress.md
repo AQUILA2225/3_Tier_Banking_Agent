@@ -398,4 +398,45 @@ is implemented with financial validation,
 idempotency, atomic execution, concurrency
 protection, secure APIs and audit logging.
 
+## Phase 7 — Fraud Detection and Risk Scoring Engine
+
+Status: IN PROGRESS
+
+Starting automated test baseline: 1085
+
+- [x] 7.1 Fraud detection architecture and business rules
+### Step 7.1 Outcome
+
+Fraud detection architecture, nine weighted risk
+rules, risk classification, assessment persistence,
+security requirements and implementation roadmap
+defined.
+
+Rule version: 1.0.0
+
+- [x] 7.2 Risk scoring configuration
+
+### Step 7.2 Verification
+
+- New configuration unit tests: 186
+- Unit and API tests: 813
+- PostgreSQL integration tests: 458
+- Total automated tests: 1271
+
+Centralized immutable fraud risk configuration
+implemented with policy versioning, monetary
+thresholds, rule weights, time windows and
+automatic configuration validation.
+
+- [ ] 7.3 Fraud assessment schemas
+- [ ] 7.4 Fraud assessment repository
+- [ ] 7.5 Individual fraud detection rules
+- [ ] 7.6 Transaction history and velocity analysis
+- [ ] 7.7 Risk scoring engine
+- [ ] 7.8 Risk classification and decision policy
+- [ ] 7.9 Fraud assessment service
+- [ ] 7.10 Transfer workflow integration
+- [ ] 7.11 Fraud detection and security testing
+- [ ] 7.12 Final verification and documentation
+
 
