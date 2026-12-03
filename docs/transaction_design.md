@@ -248,3 +248,43 @@ authorize or directly execute financial changes.
 - Pytest
 
 Django is excluded from Version 1.
+
+## 16. Transaction Schemas
+
+### Module
+
+- app/schemas/transaction.py
+
+### Implemented Schemas
+
+- TransferRequest
+- TransactionResponse
+- TransactionListResponse
+
+### Monetary Validation
+
+- Python Decimal for exact monetary values.
+- Minimum amount: INR 0.01.
+- Maximum amount: INR 9999999999999999.99.
+- Maximum two decimal places.
+- Floating-point and non-finite values rejected.
+- No silent rounding of invalid amounts.
+- Monetary responses serialized as strings.
+
+### Security
+
+- Unexpected request fields rejected.
+- Empty UUIDs rejected.
+- Internal transaction fields excluded.
+- Immutable request and response schemas.
+- Description validation.
+
+### Pagination
+
+- Maximum 100 transactions per page.
+- Total, limit and offset validation.
+- Consistent transaction count validation.
+
+### Testing
+
+- 82 transaction schema unit tests.
