@@ -1346,3 +1346,144 @@ Step 8.9: COMPLETED
 Next step:
 
 8.10 - Centralized Guardrail Orchestration Service
+
+## 26. Centralized Guardrail Orchestration Service
+
+### 26.1 Implementation
+
+File: backend/app/services/guardrail_service.py
+
+Class: GuardrailService
+
+Public methods:
+
+- evaluate_input()
+- evaluate_output()
+- evaluate_tool()
+- evaluate_transaction()
+
+### 26.2 Input Orchestration
+
+Evaluation order:
+
+1. GR001 - Input validation.
+2. GR002 - Prompt injection detection.
+3. GR003 - Sensitive information protection.
+
+Evaluation stops when a mandatory check blocks
+the request.
+
+### 26.3 Output Orchestration
+
+Evaluation order:
+
+1. GR003 - Output privacy protection.
+2. GR012 - Structured output validation.
+
+Financial response types require trusted
+backend evidence.
+
+### 26.4 Tool Orchestration
+
+Evaluation order:
+
+1. GR005 - Tool allowlisting.
+2. GR013 - Tool call limit validation.
+3. GR006 - Tool argument validation.
+4. Free-text prompt injection and privacy checks.
+
+Transfer descriptions are evaluated after
+JSON decoding and argument validation.
+
+Blocked tool requests never return validated
+arguments to the caller.
+
+### 26.5 Transaction Orchestration
+
+Mandatory policy coverage:
+
+- GR007 - Account ownership.
+- GR008 - Explicit confirmation.
+- GR009 - Transaction validation.
+- GR010 - Fraud protection.
+- GR011 - Human review.
+
+Incomplete transaction policy coverage
+results in a fail-closed decision.
+
+### 26.6 Decision Aggregation
+
+Decision priority:
+
+1. BLOCK
+2. REQUIRE_CONFIRMATION
+3. REQUIRE_HUMAN_REVIEW
+4. ALLOW
+
+All components share the same immutable
+GuardrailConfig.
+
+### 26.7 Fail-Closed Behaviour
+
+Unexpected guardrail runtime failures,
+invalid result metadata and incomplete
+transaction policy coverage are blocked.
+
+Policy: GR013
+Reason: GUARDRAIL_UNAVAILABLE
+
+Internal exception messages and raw customer
+data are excluded from evaluation results.
+
+### 26.8 Testing
+
+File: tests/unit/test_guardrail_service.py
+
+Tests cover:
+
+- Input orchestration.
+- Output orchestration.
+- Tool orchestration.
+- Transaction orchestration.
+- Short-circuit evaluation.
+- Free-text tool argument protection.
+- Runtime failure handling.
+- Policy metadata validation.
+- Mandatory transaction policy coverage.
+- Shared configuration.
+- Safe result serialization.
+
+### 26.9 Current Limitations
+
+The service coordinates security policies
+but does not execute banking operations.
+
+Tool call counters must be maintained by
+trusted orchestration code.
+
+GR004 banking scope enforcement remains
+pending for agent integration.
+
+GR014 audit integration remains pending
+for Step 8.12.
+
+Successful description checks currently
+produce a combined privacy check result.
+
+Some individual validators repeat basic
+input and privacy checks as independent
+defense-in-depth controls.
+
+Persistent confirmation evidence and atomic
+transaction integration remain pending.
+
+ALLOW is not independent authorization
+to execute a financial transaction.
+
+### 26.10 Implementation Status
+
+Step 8.10: COMPLETED
+
+Next step:
+
+8.11 - Transfer Workflow and Execution Integration

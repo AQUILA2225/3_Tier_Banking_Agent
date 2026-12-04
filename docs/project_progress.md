@@ -789,8 +789,29 @@ banking tool execution.
 
 ### Next Step
 
-8.10 - Centralized Guardrail Orchestration Service
-- [ ] 8.10 Guardrail orchestration service
+- [X] 8.10 Centralized Guardrail orchestration service
+
+### Step 8.10 Achievements
+
+- Implemented GuardrailService.
+- Centralized input guardrail orchestration.
+- Centralized output guardrail orchestration.
+- Centralized tool guardrail orchestration.
+- Centralized transaction policy orchestration.
+- Implemented short-circuit security evaluation.
+- Implemented decision aggregation.
+- Implemented guardrail metadata validation.
+- Implemented mandatory transaction policy coverage.
+- Implemented transfer description security checks.
+- Implemented GR013 fail-closed error handling.
+- Implemented shared guardrail configuration.
+- Prevented blocked tool argument propagation.
+- Added guardrail orchestration unit tests.
+- Verified existing backend regression tests.
+
+### Next Step
+
+8.11 - Transfer Workflow and Execution Integration
 - [ ] 8.11 Transfer workflow and execution integration
 - [ ] 8.12 Guardrail audit logging
 - [ ] 8.13 Security and regression testing
