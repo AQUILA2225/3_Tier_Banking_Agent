@@ -277,3 +277,44 @@ Step 8.13: COMPLETED
 - No production code changes.
 
 Step 8.14.1: COMPLETED
+
+### 18.2 Security Architecture and Implementation Review
+
+The following security integration points were verified:
+
+- Audited input, output and tool evaluation methods.
+- Transaction safety evaluation.
+- Transactional guardrail audit persistence.
+- Customer confirmation consumption.
+- Durable confirmation verification during execution.
+- Fraud execution protection.
+- Independent rejection auditing.
+- Guardrail audit failure handling.
+
+#### Remaining limitations
+
+- Some defensive branches remain uncovered.
+- Banking scope restriction (GR004) is deferred to Phase 9.
+- Live Gemini and LangChain integration is pending.
+- Complete human review functionality is deferred to Phase 10.
+- Pattern-based security checks cannot guarantee detection
+  of every possible attack.
+- Coverage metrics do not guarantee complete security.
+- Source integration checks confirm implementation presence,
+  not independent runtime correctness.
+
+#### Phase 9 security requirements
+
+- Use audited guardrail evaluation methods.
+- Obtain customer identity from backend authentication.
+- Enforce the approved tool allowlist.
+- Validate all tool arguments.
+- Enforce backend-controlled tool call limits.
+- Implement banking scope restriction.
+- Use verified backend data for financial responses.
+- Prevent AI-generated confirmation and approval evidence.
+- Enforce fail-closed security behaviour.
+
+No production code changes were required.
+
+Step 8.14.2: COMPLETED
