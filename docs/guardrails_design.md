@@ -1656,3 +1656,59 @@ Step 8.11.3: COMPLETED
 
 Next:
 8.11.4 - Transfer Workflow Integration
+
+### 27.4 Transfer Workflow Integration
+
+Updated components:
+
+- TransferConfirmationService
+- TransferService
+- TransferWorkflow
+
+Transfer initiation now creates persistent confirmation
+evidence in the same database transaction as transaction
+creation, fraud assessment and review routing.
+
+Idempotent initiation replays do not create duplicate
+confirmation records.
+
+Confirmation workflow:
+
+1. Validate authenticated customer.
+2. Lock the owned transaction.
+3. Record explicit customer consent.
+4. Validate persisted fraud assessment.
+5. Validate existing review state.
+6. Revalidate financial transaction details.
+7. Build trusted TransactionSafetyContext.
+8. Evaluate centralized transaction guardrails.
+9. Consume confirmation evidence.
+10. Apply the authorized transaction state.
+11. Record confirmation acceptance audit.
+
+Low-risk transactions transition from PENDING to APPROVED.
+
+Medium/high-risk transactions remain PENDING_REVIEW.
+
+Customer consent does not replace human review approval.
+
+Confirmation recording, consumption, approval and audit
+operations are committed atomically.
+
+Unexpected failures roll back the complete workflow.
+
+Confirmation does not move funds.
+
+Current limitations:
+
+- Durable consent execution enforcement is pending.
+- Existing fraud assessments are validated but not
+  recalculated during confirmation.
+- Public confirmation API endpoints are pending.
+- Concurrent confirmation verification is pending.
+- Full guardrail audit integration is pending.
+
+Step 8.11.4: COMPLETED
+
+Next:
+8.11.5 - Transaction Execution Security Integration

@@ -38,7 +38,11 @@ from app.services.transfer_validation_service import (
     TransferValidationService
 )
 from app.workflows.transfer_workflow import TransferWorkflow
+from app.services.transfer_confirmation_service import (
+    TransferConfirmationService,
+)
 
+from app.schemas.confirmation import ConfirmationEvidence
 class TransferService:
 
     def __init__(self, db: Session):
@@ -49,6 +53,7 @@ class TransferService:
         self.execution = TransferExecutionService(db)
         self.validation = TransferValidationService(db)
         self.workflow = TransferWorkflow(db)
+        self.confirmation = TransferConfirmationService(db)
 
     # --------------------------------------------------
     # Transaction boundary validation
@@ -110,12 +115,8 @@ class TransferService:
         *,
         request_id: UUID | None = None
     ) -> IdempotencyResult:
-
-        if self.db.in_transaction():
-            raise RuntimeError(
-                "Transfer initiation requires"
-                "a clean database session."
-            )
+        
+        self._require_clean_session()
 
         with self.db.begin():
 
@@ -124,9 +125,8 @@ class TransferService:
                 request=request
             )
             
-            # Idempotent replays must not create additional
-            # assessments, reviews or audit records.
-
+            # Preserve existing idempotency behavior.
+            
             if not result.created:
                 return result
 
@@ -137,10 +137,18 @@ class TransferService:
                     request_id=request_id
                 )
 
+            # Perform fraud assessment and review routing.
+
             transaction = self.workflow.process_pending_transfer(
                 user_id=user_id,
                 transaction_id=result.transaction.id,
                 request_id=request_id
+            )
+            
+            # Issue confirmation in the same transaction.
+            self.confirmation.issue_in_transaction(
+                user_id=user_id,
+                transaction_id=transaction.id,
             )
             
             return IdempotencyResult(
@@ -290,3 +298,36 @@ class TransferService:
                 return result
 
             raise
+        
+    def issue_confirmation(
+        self,
+        user_id: UUID,
+        transaction_id: UUID,
+    ) -> ConfirmationEvidence:
+
+        return self.confirmation.issue_confirmation(
+            user_id=user_id,
+            transaction_id=transaction_id,
+        )
+        
+    def confirm_transfer(
+        self,
+        user_id: UUID,
+        transaction_id: UUID,
+        confirmation_id: UUID,
+        *,
+        request_id: UUID | None = None,
+    ) -> TransactionResponse:
+
+        self._require_clean_session()
+
+        with self.db.begin():
+
+            response = self.workflow.confirm_pending_transfer(
+                user_id=user_id,
+                transaction_id=transaction_id,
+                confirmation_id=confirmation_id,
+                request_id=request_id,
+            )
+
+        return response

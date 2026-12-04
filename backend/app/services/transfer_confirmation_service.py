@@ -421,6 +421,49 @@ class TransferConfirmationService:
     # Record explicit customer consent
     # --------------------------------------------------
 
+    def confirm_in_transaction(
+        self,
+        *,
+        user_id: UUID,
+        transaction_id: UUID,
+        confirmation_id: UUID,
+    ) -> ConfirmationEvidence:
+
+        transaction = self._lock_owned_transaction(
+            user_id=user_id,
+            transaction_id=transaction_id,
+        )
+
+        self._validate_confirmable_status(transaction)
+        self._ensure_not_consumed(transaction)
+
+        confirmation = self._get_latest_confirmation(
+            transaction=transaction,
+            confirmation_id=confirmation_id,
+        )
+
+        snapshot = self._build_snapshot(transaction)
+
+        evidence = self._build_evidence(confirmation)
+
+        now = self._now()
+
+        self._validate_evidence(
+            evidence=evidence,
+            snapshot=snapshot,
+            now=now,
+            require_confirmed=False,
+        )
+
+        confirmation = self.confirmations.mark_confirmed(
+            confirmation_id=confirmation_id,
+            customer_id=user_id,
+            confirmed_at=now,
+        )
+
+        return self._build_evidence(confirmation)
+
+
     def confirm_transfer(
         self,
         *,
@@ -433,44 +476,13 @@ class TransferConfirmationService:
 
         with self.db.begin():
 
-            transaction = self._lock_owned_transaction(
+            result = self.confirm_in_transaction(
                 user_id=user_id,
                 transaction_id=transaction_id,
-            )
-
-            self._validate_confirmable_status(transaction)
-            self._ensure_not_consumed(transaction)
-
-            confirmation = self._get_latest_confirmation(
-                transaction=transaction,
                 confirmation_id=confirmation_id,
             )
 
-            snapshot = self._build_snapshot(transaction)
-
-            evidence = self._build_evidence(confirmation)
-
-            now = self._now()
-
-            self._validate_evidence(
-                evidence=evidence,
-                snapshot=snapshot,
-                now=now,
-                require_confirmed=False,
-            )
-
-            confirmation = (
-                self.confirmations.mark_confirmed(
-                    confirmation_id=confirmation_id,
-                    customer_id=user_id,
-                    confirmed_at=now,
-                )
-            )
-
-            result = self._build_evidence(confirmation)
-
         return result
-
     # --------------------------------------------------
     # Consume verified confirmation atomically
     # --------------------------------------------------
