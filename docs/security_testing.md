@@ -165,3 +165,20 @@ Step 8.13.4: COMPLETED
 - Verified related unit and database regression tests.
 
 Step 8.13.5: COMPLETED
+
+## 15. Step 8.13.6 - Authorization, Fraud and HITL Security
+
+- Added 10 adversarial integration tests.
+- Verified forged transaction approval rejection.
+- Verified mandatory fraud assessment enforcement.
+- Verified mandatory human review enforcement.
+- Verified reviewer authorization changes.
+- Verified customer confirmation integrity.
+- Verified transaction amount integrity.
+- Verified foreign customer execution rejection.
+- Verified account balances remain unchanged after rejection.
+- Verified rejected executions create no completion audit.
+- Verified authorized transfers execute only once.
+- Verified related security regression tests.
+
+Step 8.13.6: COMPLETED
