@@ -823,8 +823,7 @@ banking tool execution.
 - [X] 8.11.5 Transaction execution security integration
 - [X] 8.11.6 Confirmation API endpoints and authorization
 - [X] 8.11.7 Integration, replay and concurrency testing
-- [ ] 8.11.8 Regression verification and documentation
-
+- [X] 8.11.8 Regression verification and documentation
 - [ ] 8.12 Guardrail audit logging
 - [ ] 8.13 Security and regression testing
 - [ ] 8.14 Final verification and documentation
