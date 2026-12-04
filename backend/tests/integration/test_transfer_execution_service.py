@@ -21,7 +21,8 @@ from app.models import (
     Beneficiary,
     Transaction,
     TransactionStatus,
-    AuditLog
+    AuditLog,
+    TransferConfirmation
 )
 
 from app.repositories.transaction_repository import (
@@ -400,10 +401,22 @@ def test_execution_audit(
 
         assert audit.entity_type == "TRANSACTION"
 
+        confirmation = db_session.scalars(
+            select(TransferConfirmation).where(
+                TransferConfirmation.transaction_id == approved_transaction,
+                TransferConfirmation.customer_id == banking_data["customer_id"],
+                TransferConfirmation.consumed_at.is_not(None),
+            )
+        ).one()
+
+        assert confirmation.confirmed_at is not None
+
         assert audit.event_details == {
             "category": "FUND_TRANSFER",
             "amount": "5000.00",
-            "currency": "INR"
+            "currency": "INR",
+            "confirmation_id": str(confirmation.id),
+            "confirmation_verified": True,
         }
 
 

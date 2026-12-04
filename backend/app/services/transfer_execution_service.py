@@ -33,7 +33,9 @@ from app.workflows.transaction_states import (
     TransactionStateMachine
 )
 from app.fraud.execution_guard import FraudExecutionGuard
-
+from app.services.transfer_confirmation_service import (
+    TransferConfirmationService,
+)
 class TransferExecutionService:
 
     def __init__(self, db: Session):
@@ -43,6 +45,7 @@ class TransferExecutionService:
         self.transactions = TransactionRepository(db)
         self.validation = TransferValidationService(db)
         self.fraud_guard = FraudExecutionGuard(db)
+        self.confirmation = TransferConfirmationService(db)
 
     # --------------------------------------------------
     # Transactional audit logging
@@ -51,7 +54,8 @@ class TransferExecutionService:
     def _record_execution_audit(
         self,
         transaction,
-        request_id: UUID | None
+        request_id: UUID | None,
+        confirmation_id: UUID,
     ) -> None:
 
         audit = AuditLog(
@@ -64,8 +68,10 @@ class TransferExecutionService:
             event_details={
                 "category": "FUND_TRANSFER",
                 "amount": str(transaction.amount),
-                "currency": transaction.currency
-            }
+                "currency": transaction.currency,
+                "confirmation_id": str(confirmation_id),
+                "confirmation_verified": True,
+            },
         )
 
         self.db.add(audit)
@@ -134,8 +140,16 @@ class TransferExecutionService:
                     "for execution."
                 )
                 
-            # Mandatory fraud execution protection.
+            # Mandatory customer confirmation protection.
 
+            confirmation_evidence = (
+                self.confirmation.verify_consumed_in_transaction(
+                    user_id=user_id,
+                    transaction_id=transaction_id,
+                )
+            )
+            
+            # Mandatory fraud execution protection.
             self.fraud_guard.validate(transaction)
 
             # 4. Reconstruct request from persisted data.
@@ -206,7 +220,8 @@ class TransferExecutionService:
 
             self._record_execution_audit(
                 transaction,
-                request_id
+                request_id,
+                confirmation_id=confirmation_evidence.confirmation_id,
             )
 
             response = (

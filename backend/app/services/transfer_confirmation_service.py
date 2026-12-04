@@ -528,3 +528,127 @@ class TransferConfirmationService:
         )
 
         return self._build_evidence(confirmation)
+    
+    def verify_consumed_in_transaction(
+        self,
+        *,
+        user_id: UUID,
+        transaction_id: UUID,
+        ) -> ConfirmationEvidence:
+
+        self._require_active_transaction()
+
+        # 1. Validate customer and lock owned transaction.
+
+        transaction = self._lock_owned_transaction(
+            user_id=user_id,
+            transaction_id=transaction_id,
+        )
+
+        # 2. Execution requires an approved transaction.
+
+        if transaction.status != TransactionStatus.APPROVED.value:
+
+            raise ConflictException(
+                "Transaction is not approved for execution."
+            )
+
+        # 3. Retrieve and lock consumed confirmation evidence.
+
+        confirmation = self.confirmations.get_consumed(
+            transaction_id=transaction_id,
+            customer_id=user_id,
+            for_update=True,
+        )
+
+        if confirmation is None:
+
+            raise ConflictException(
+                "Accepted customer confirmation is required."
+            )
+
+        # 4. Validate persisted confirmation structure.
+
+        try:
+
+            evidence = self._build_evidence(confirmation)
+
+            snapshot = self._build_snapshot(transaction)
+
+        except (ValueError, TypeError) as exc:
+
+            raise ConflictException(
+                "Invalid persisted confirmation evidence."
+            ) from exc
+
+        # 5. Verify exact transaction snapshot.
+
+        if evidence.transfer != snapshot:
+
+            raise ConflictException(
+                "Confirmed transaction details no longer match."
+            )
+
+        # 6. Verify confirmation validity period.
+
+        maximum_ttl = timedelta(
+            seconds=self.config.confirmation_ttl_seconds
+        )
+
+        if (
+            evidence.expires_at - evidence.issued_at
+            > maximum_ttl
+        ):
+
+            raise ConflictException(
+                "Invalid confirmation validity period."
+            )
+
+        # 7. Verify confirmation lifecycle.
+
+        if (
+            evidence.confirmed_at is None
+            or evidence.consumed_at is None
+        ):
+
+            raise ConflictException(
+                "Incomplete customer confirmation evidence."
+            )
+
+        now = self._now()
+
+        if not (
+            evidence.issued_at
+            <= evidence.confirmed_at
+            <= evidence.consumed_at
+            < evidence.expires_at
+        ):
+
+            raise ConflictException(
+                "Invalid confirmation lifecycle."
+            )
+
+        if evidence.consumed_at > now:
+
+            raise ConflictException(
+                "Invalid confirmation consumption timestamp."
+            )
+
+        # 8. Ensure consumed evidence is the latest attempt.
+
+        latest = self.confirmations.get_latest(
+            transaction_id=transaction_id,
+            customer_id=user_id,
+            for_update=True,
+        )
+
+        if (
+            latest is None
+            or latest.id != evidence.confirmation_id
+        ):
+
+            raise ConflictException(
+                "Conflicting confirmation evidence."
+            )
+
+        return evidence

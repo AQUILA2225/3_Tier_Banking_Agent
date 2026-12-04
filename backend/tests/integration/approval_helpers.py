@@ -22,7 +22,9 @@ from app.services.fraud_assessment_service import (
 )
 
 from app.fraud.risk_policy import RiskPolicy
-
+from app.services.transfer_confirmation_service import (
+    TransferConfirmationService,
+)
 
 def approve_for_test(db, transaction_id):
 
@@ -108,7 +110,55 @@ def approve_for_test(db, transaction_id):
 
         db.flush()
 
+    accept_confirmation_for_test(
+        db,
+        transaction,
+    )
+
     repository.update_status(
         transaction_id=transaction_id,
         target_status=TransactionStatus.APPROVED
+    )
+    
+def accept_confirmation_for_test(
+    db,
+    transaction,
+):
+
+    if not db.in_transaction():
+
+        raise RuntimeError(
+            "Test confirmation requires "
+            "an active database transaction."
+        )
+
+    service = TransferConfirmationService(db)
+
+    existing = service.confirmations.get_consumed(
+        transaction_id=transaction.id,
+        customer_id=transaction.initiated_by,
+        for_update=True,
+    )
+
+    if existing is not None:
+
+        return
+
+    evidence = service.issue_in_transaction(
+        user_id=transaction.initiated_by,
+        transaction_id=transaction.id,
+    )
+
+    if evidence.confirmed_at is None:
+
+        service.confirm_in_transaction(
+            user_id=transaction.initiated_by,
+            transaction_id=transaction.id,
+            confirmation_id=evidence.confirmation_id,
+        )
+
+    service.consume_in_transaction(
+        user_id=transaction.initiated_by,
+        transaction_id=transaction.id,
+        confirmation_id=evidence.confirmation_id,
     )

@@ -1712,3 +1712,77 @@ Step 8.11.4: COMPLETED
 
 Next:
 8.11.5 - Transaction Execution Security Integration
+
+### 27.5 Transaction Execution Security Integration
+
+Updated components:
+
+- TransferConfirmationService
+- TransferExecutionService
+
+New method:
+
+verify_consumed_in_transaction()
+
+Mandatory execution security controls:
+
+- Authenticated customer validation.
+- Ownership-aware transaction locking.
+- Approved transaction status verification.
+- Persistent consumed confirmation verification.
+- Exact transaction snapshot comparison.
+- Confirmation lifecycle validation.
+- Confirmation TTL validation.
+- Future timestamp rejection.
+- Conflicting confirmation rejection.
+- Mandatory fraud assessment validation.
+- Mandatory human review validation.
+- Financial resource revalidation.
+- Atomic balance updates.
+- Confirmation-linked execution auditing.
+- Idempotent execution.
+
+Execution lock order:
+
+1. Customer
+2. Transaction
+3. Confirmation
+4. Fraud assessment
+5. Human review
+6. Reviewer
+7. Accounts
+8. Beneficiary
+
+Confirmation must be accepted before its expiration.
+
+Previously consumed consent remains valid during
+subsequent human review, provided the transaction
+details remain unchanged.
+
+Confirmation evidence is not consumed again
+during execution.
+
+Execution failures roll back financial changes
+without removing previously accepted consent.
+
+Existing transactions without accepted confirmation
+cannot execute through TransferExecutionService.
+
+Test-only approval helpers create confirmation
+evidence for integration test preparation.
+
+Current limitations:
+
+- Public confirmation endpoints are pending.
+- Dedicated concurrent confirmation tests are pending.
+- Production human review endpoints are pending.
+- Full guardrail audit integration is pending.
+- Coherent privileged database tampering is outside
+  the current application-level protection boundary.
+- Durable consent has no separate maximum execution
+  age in the current implementation.
+
+Step 8.11.5: COMPLETED
+
+Next:
+8.11.6 - Confirmation API Endpoints and Authorization
