@@ -2181,3 +2181,55 @@ Step 8.12.4: COMPLETED
 
 Next:
 8.12.5 - Audit Security Tests and Regression Verification
+
+### 28.5 Audit Security Tests and Regression Verification
+
+Implemented:
+- test_guardrail_audit_persistence.py
+- Ten additional PostgreSQL integration tests.
+
+Verified security controls:
+- Independent audit transaction commits.
+- Caller-managed transaction commits and rollbacks.
+- Uncommitted audit record isolation.
+- Duplicate event UUID rejection.
+- Request ID correlation.
+- Foreign-key constraint enforcement.
+- Strict audit metadata validation.
+- Sensitive information protection.
+- Independent rejection audit persistence.
+- Fail-closed transaction rejection.
+- Account balance preservation.
+- Safe application error messages.
+
+Test database safety:
+- Isolated banking_agent_test_db database.
+- Restricted banking_test_app database user.
+- Test-only SessionLocal redirection.
+- Targeted committed test data cleanup.
+- No development database writes.
+
+No production code changes.
+No database migration required.
+
+Step 8.12.5: COMPLETED
+
+### 28.6 Guardrail Audit Logging Completion
+
+All audit implementation substeps completed:
+
+- 8.12.1 Audit Architecture and Event Definitions
+- 8.12.2 Guardrail Audit Schemas and Service
+- 8.12.3 Guardrail Orchestration Audit Integration
+- 8.12.4 Transaction Safety Audit Integration
+- 8.12.5 Audit Security Tests and Regression Verification
+
+GR014 AUDITABILITY implemented at the audited
+orchestration and transfer confirmation boundaries.
+
+Phase 9 must use audited agent entry points.
+
+Step 8.12: COMPLETED
+
+Next:
+Step 8.13 - Security and Adversarial Testing
