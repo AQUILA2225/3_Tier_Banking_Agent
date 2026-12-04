@@ -716,7 +716,32 @@ banking tool execution.
 - Verified existing backend regression tests.
 
 
-- [ ] 8.7 Output validation guardrails
+- [X] 8.7 Output validation guardrails
+
+### Step 8.7 Achievements
+
+- Implemented structured agent output schemas.
+- Defined controlled response types.
+- Defined standardized message codes.
+- Implemented response consistency validation.
+- Implemented OutputGuard.
+- Implemented GR012 output validation policy.
+- Integrated Guardrails AI with Pydantic.
+- Implemented strict JSON parsing.
+- Implemented duplicate JSON key rejection.
+- Integrated output privacy protection.
+- Implemented backend evidence requirements.
+- Implemented unsupported financial claim rejection.
+- Implemented fail-closed error handling.
+- Disabled automatic validation reasks.
+- Added schema and output guardrail tests.
+- Verified actual Guardrails AI integration.
+- Verified existing backend regression tests.
+
+### Next Step
+
+8.8 - Tool Allowlisting and Argument Validation
+
 - [ ] 8.8 Banking tool argument validation
 - [ ] 8.9 Transaction safety and confirmation policy
 - [ ] 8.10 Guardrail orchestration service

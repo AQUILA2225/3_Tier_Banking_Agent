@@ -966,3 +966,138 @@ Step 8.6: COMPLETED
 Next step:
 
 8.7 - Output Validation Guardrails
+
+## 23. Output Validation Guardrails
+
+### 23.1 Implementation
+
+Files:
+
+- backend/app/schemas/agent_output.py
+- backend/app/guardrails/output_guard.py
+
+Class: OutputGuard
+Method: validate(output, trusted_response_types)
+Policy: GR012 - Output Validation
+Stage: OUTPUT
+
+### 23.2 Structured Output Contract
+
+The AgentOutput schema defines:
+
+- AgentResponseType
+- AgentMessageCode
+- Response type and message code consistency
+
+The LLM cannot provide arbitrary customer-facing
+messages, balances, transaction amounts,
+transaction statuses or approval decisions.
+
+Unknown fields are rejected.
+
+### 23.3 Validation Flow
+
+1. Validate output type, length and characters.
+2. Perform privacy validation.
+3. Parse strict JSON.
+4. Reject duplicate JSON keys.
+5. Reject non-standard JSON constants.
+6. Validate the Pydantic output schema.
+7. Verify backend-supported response types.
+8. Validate using Guardrails AI.
+9. Reject unexpected output modifications.
+10. Return the final security decision.
+
+### 23.4 Guardrails AI Integration
+
+Guardrails AI version: 0.11.0
+
+Integration methods:
+
+- Guard.for_pydantic()
+- Guard.parse()
+
+Automatic reasks: 0
+
+No LLM calls are intentionally made during
+output validation.
+
+### 23.5 Financial Safety
+
+Account information, transaction information,
+confirmation and human review response types
+require trusted backend context.
+
+The trusted response type set must never be
+constructed from customer or LLM input.
+
+Financial information must be rendered using
+authorized backend service results.
+
+ALLOW does not authorize financial execution.
+
+### 23.6 Fail-Closed Behaviour
+
+Invalid output is blocked.
+
+Guardrails AI initialization and runtime
+failures are blocked.
+
+Raw model output and internal exception
+messages are excluded from guardrail results.
+
+### 23.7 Testing
+
+Files:
+
+- tests/unit/test_agent_output_schema.py
+- tests/unit/test_output_guard.py
+
+Tests cover:
+
+- Valid structured responses.
+- Invalid response combinations.
+- Unexpected fields.
+- Invalid JSON.
+- Duplicate JSON keys.
+- Sensitive information.
+- Output length restrictions.
+- Unsupported financial claims.
+- Trusted response type validation.
+- Guardrails AI validation failures.
+- Guardrails AI runtime failures.
+- Unexpected output modifications.
+- Disabled automatic reasks.
+- Actual Guardrails AI integration.
+
+### 23.8 Current Limitations
+
+The output schema restricts AI responses to
+predefined response types and message codes.
+
+Trusted response types alone do not prove
+account ownership or transaction correctness.
+
+The orchestration service must bind trusted
+backend evidence to the current customer,
+request and transaction.
+
+The backend response renderer will be
+implemented during agent integration.
+
+Raw AI output must never be displayed directly.
+
+Output validation failure after a committed
+transaction must not trigger duplicate
+financial execution.
+
+Permanent telemetry and external network
+controls require separate verification.
+
+### 23.9 Implementation Status
+
+Step 8.7: COMPLETED
+
+Next step:
+
+8.8 - Tool Allowlisting and Argument Validation
