@@ -149,3 +149,19 @@ Step 8.13.3: COMPLETED
 - Verified related guardrail regression tests.
 
 Step 8.13.4: COMPLETED
+
+## 14. Step 8.13.5 - Transaction and Confirmation Security
+
+- Added 17 adversarial unit tests.
+- Verified combined transaction security failures.
+- Verified security decision priority.
+- Verified expired confirmation rejection.
+- Verified consumed confirmation replay protection.
+- Verified transaction snapshot manipulation rejection.
+- Verified foreign customer authorization rejection.
+- Verified human review cannot override invalid confirmation.
+- Verified sensitive transaction metadata exclusion.
+- Verified legitimate transaction safety decisions.
+- Verified related unit and database regression tests.
+
+Step 8.13.5: COMPLETED
