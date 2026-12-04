@@ -1101,3 +1101,124 @@ Step 8.7: COMPLETED
 Next step:
 
 8.8 - Tool Allowlisting and Argument Validation
+
+## 24. Tool Allowlisting and Argument Validation
+
+### 24.1 Implementation
+
+Files:
+
+- backend/app/schemas/agent_tool.py
+- backend/app/guardrails/tool_guard.py
+
+Class: ToolGuard
+
+Methods:
+
+- validate_tool_name()
+- validate_arguments()
+- validate_call_limit()
+
+Policies:
+
+- GR005 - Tool Allowlist
+- GR006 - Tool Argument Validation
+- GR013 - Fail Closed
+
+Stage: TOOL
+
+### 24.2 Approved Tools
+
+- get_accounts
+- get_account_balance
+- get_beneficiaries
+- get_transaction_history
+- get_transaction_status
+- initiate_transfer
+
+The registry is read-only.
+
+Direct transfer execution, review approval,
+administrative operations and arbitrary code
+execution are not exposed to the AI agent.
+
+### 24.3 Argument Validation
+
+- Strict Pydantic argument schemas.
+- Canonical non-zero UUID validation.
+- Decimal string amount validation.
+- Positive transfer amount restrictions.
+- Maximum two decimal places.
+- Pagination boundaries.
+- Description length and character validation.
+- Unexpected field rejection.
+- Duplicate JSON key rejection.
+- Invalid JSON constant rejection.
+- UTF-8 argument byte size validation.
+- Immutable validated arguments.
+
+### 24.4 Configuration
+
+Default maximum tool argument size: 8192 bytes.
+
+Default maximum tool calls: 5 per agent request.
+
+Both limits use the centralized GuardrailConfig.
+
+### 24.5 Security Requirements
+
+Customer identity must come from the authenticated
+backend session.
+
+The AI agent cannot supply approval decisions,
+fraud scores, transaction status or idempotency keys.
+
+The backend must enforce authentication,
+authorization and account ownership.
+
+Validated arguments do not authorize execution.
+
+Only validated arguments may reach tool handlers.
+
+### 24.6 Testing
+
+Files:
+
+- tests/unit/test_agent_tool_schema.py
+- tests/unit/test_tool_guard.py
+
+Tests cover allowed tools, unauthorized tools,
+strict argument validation, financial boundaries,
+invalid JSON, byte limits, call limits, registry
+immutability and safe result serialization.
+
+### 24.7 Current Limitations
+
+The tool registry defines contracts only.
+
+Actual tool handlers will be implemented during
+Phase 9.
+
+The call limit validator does not maintain or
+increment a call counter.
+
+The orchestration layer must maintain a trusted,
+request-scoped call budget and reserve capacity
+before dispatch, including parallel tool calls.
+
+Tool arguments containing free text require
+additional privacy and prompt injection checks.
+
+Unexpected internal errors must be handled by
+the fail-closed orchestration layer.
+
+Transaction confirmation, fraud protection
+and human review remain mandatory.
+
+### 24.8 Implementation Status
+
+Step 8.8: COMPLETED
+
+Next step:
+
+8.9 - Transaction Safety and Confirmation Guardrails

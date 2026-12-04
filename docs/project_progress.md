@@ -742,7 +742,30 @@ banking tool execution.
 
 8.8 - Tool Allowlisting and Argument Validation
 
-- [ ] 8.8 Banking tool argument validation
+- [X] 8.8 Banking tool argument validation
+
+### Step 8.8 Achievements
+
+- Implemented approved banking tool registry.
+- Implemented strict tool argument schemas.
+- Implemented ToolGuard.
+- Implemented GR005 tool allowlisting.
+- Implemented GR006 tool argument validation.
+- Implemented GR013 tool call limit validation.
+- Implemented canonical UUID validation.
+- Implemented decimal transfer amount validation.
+- Implemented pagination restrictions.
+- Implemented UTF-8 argument size restrictions.
+- Implemented duplicate JSON key rejection.
+- Implemented unauthorized field rejection.
+- Implemented immutable validated arguments.
+- Added tool schema and guardrail unit tests.
+- Verified existing backend regression tests.
+
+### Next Step
+
+8.9 - Transaction Safety and Confirmation Guardrails
+
 - [ ] 8.9 Transaction safety and confirmation policy
 - [ ] 8.10 Guardrail orchestration service
 - [ ] 8.11 Transfer workflow and execution integration
