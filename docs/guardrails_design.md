@@ -1583,3 +1583,76 @@ Step 8.11.2: COMPLETED
 
 Next:
 8.11.3 - Confirmation Issuance and Verification Service
+
+### 27.3 Confirmation Issuance and Verification Service
+
+File:
+backend/app/services/transfer_confirmation_service.py
+
+Class: TransferConfirmationService
+
+Public methods:
+
+- issue_confirmation()
+- issue_in_transaction()
+- confirm_transfer()
+- consume_in_transaction()
+
+Security controls:
+
+- Trusted backend-generated confirmation identifiers.
+- Trusted UTC timestamps.
+- Authenticated customer validation.
+- Ownership-aware transaction locking.
+- Exact persisted transaction snapshot binding.
+- Confirmation expiration enforcement.
+- Valid confirmation reuse.
+- Expired confirmation replacement.
+- Superseded confirmation rejection.
+- Modified transaction detection.
+- Duplicate confirmation rejection.
+- Replay protection.
+- Transaction status validation.
+- Atomic consumption support.
+- Transaction rollback support.
+
+Confirmation issuance and customer confirmation
+are supported for PENDING and PENDING_REVIEW
+transactions.
+
+Confirmation consumption requires an active
+database transaction.
+
+The service must be called with an authenticated
+customer identity supplied by trusted backend code.
+
+Confirmation does not independently approve
+transactions or execute fund transfers.
+
+Consumed confirmation evidence represents
+accepted customer consent. Future execution
+must verify this durable evidence alongside
+mandatory financial and fraud checks.
+
+The confirmation validity window applies to
+initial consent acceptance, not the duration
+of subsequent authorized human review.
+
+Current limitations:
+
+- Existing transfer workflow is not yet integrated.
+- Consumption must be paired with an authorized
+  workflow operation in the same transaction.
+- Durable consent execution verification is pending.
+- Public confirmation API authorization is pending.
+- Guardrail audit integration is pending.
+- Concurrent confirmation tests are pending.
+
+Integration tests:
+
+tests/integration/test_transfer_confirmation_service.py
+
+Step 8.11.3: COMPLETED
+
+Next:
+8.11.4 - Transfer Workflow Integration
