@@ -1487,3 +1487,43 @@ Step 8.10: COMPLETED
 Next step:
 
 8.11 - Transfer Workflow and Execution Integration
+
+## 27. Transfer Workflow and Execution Integration
+
+### 27.1 Confirmation Database Model
+
+Table: transfer_confirmations
+
+Model: TransferConfirmation
+
+File: backend/app/models/transfer_confirmation.py
+
+The table stores persistent customer confirmation
+evidence and exact transaction snapshots.
+
+Database security controls:
+
+- Composite transaction ownership foreign key.
+- Exact Numeric(18,2) monetary storage.
+- Positive and finite amount validation.
+- INR currency restriction.
+- Confirmation lifecycle timestamp constraints.
+- Maximum confirmation TTL of 900 seconds.
+- Partial unique index for consumed confirmations.
+- Restricted deletion of referenced records.
+
+Application default confirmation TTL: 300 seconds.
+
+A transaction may have multiple confirmation
+attempts but at most one consumed confirmation.
+
+Confirmation consumption will be performed
+atomically with the authorized transaction
+state change.
+
+Database constraints do not independently prove
+customer consent or snapshot consistency.
+
+Step 8.11.1: COMPLETED
+
+Next: 8.11.2 - Confirmation Repository

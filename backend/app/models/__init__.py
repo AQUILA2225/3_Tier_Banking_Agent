@@ -16,7 +16,9 @@ from app.models.fraud_assessment import (
 from app.models.review import Review, ReviewStatus
 from app.models.audit_log import AuditLog
 from app.models.refresh_session import RefreshSession, RevocationReason
-
+from app.models.transfer_confirmation import (
+    TransferConfirmation
+)
 
 __all__ = [
     "User",
@@ -33,5 +35,6 @@ __all__ = [
     "ReviewStatus",
     "AuditLog",
     "RefreshSession",
-    "RevocationReason"
+    "RevocationReason",
+    "TransferConfirmation"
 ]

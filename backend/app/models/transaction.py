@@ -68,6 +68,11 @@ class Transaction(Base):
             "idempotency_key",
             name="uq_transactions_initiator_idempotency"
         ),
+        UniqueConstraint(
+            "id",
+            "initiated_by",
+            name="uq_transactions_id_initiated_by",
+        ),
         Index(
             "ix_transactions_source_account_created_at",
             "source_account_id",
