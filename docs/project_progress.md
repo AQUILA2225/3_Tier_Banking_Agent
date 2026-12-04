@@ -835,7 +835,7 @@ banking tool execution.
 
 - [X] 8.13 Security and regression testing
 
-- [ ] 8.13 Security and regression testing
+- [X] 8.13 Security and regression testing
 
     - [x] 8.13.1 Security test strategy and threat modelling
     - [X] 8.13.2 Input and prompt injection adversarial tests
@@ -847,4 +847,8 @@ banking tool execution.
     - [X] 8.13.8 Coverage improvement and full security regression
 
 - [ ] 8.14 Final verification and documentation
+- [x] 8.14.1 Warning and dependency review
+- [ ] 8.14.2 Security architecture and implementation review
+- [ ] 8.14.3 Database and API verification
+- [ ] 8.14.4 Final documentation and Phase 9 readiness
 

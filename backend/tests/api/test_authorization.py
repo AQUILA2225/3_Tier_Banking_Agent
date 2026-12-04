@@ -31,28 +31,28 @@ from app.repositories.user_repository import (
 pytestmark = pytest.mark.api
 
 
-test_app = FastAPI()
+authorization_app = FastAPI()
 
 
-@test_app.get("/customer")
+@authorization_app.get("/customer")
 def customer_endpoint(user: CustomerUser):
 
     return {"role": user.role}
 
 
-@test_app.get("/reviewer")
+@authorization_app.get("/reviewer")
 def reviewer_endpoint(user: ReviewerUser):
 
     return {"role": user.role}
 
 
-@test_app.get("/admin")
+@authorization_app.get("/admin")
 def admin_endpoint(user: AdminUser):
 
     return {"role": user.role}
 
 
-@test_app.get("/transfer")
+@authorization_app.get("/transfer")
 def transfer_endpoint(
     user: Annotated[
         User,
@@ -67,7 +67,7 @@ def transfer_endpoint(
     return {"allowed": True}
 
 
-@test_app.get("/review")
+@authorization_app.get("/review")
 def review_endpoint(
     user: Annotated[
         User,
@@ -83,7 +83,7 @@ def review_endpoint(
     return {"allowed": True}
 
 
-@test_app.get("/staff")
+@authorization_app.get("/staff")
 def staff_endpoint(
     user: Annotated[
         User,
@@ -116,7 +116,7 @@ def user():
 @pytest.fixture
 def client(monkeypatch, user):
 
-    test_app.dependency_overrides[get_auth_db] = (
+    authorization_app.dependency_overrides[get_auth_db] = (
         lambda: Mock()
     )
 
@@ -128,13 +128,13 @@ def client(monkeypatch, user):
 
     try:
 
-        with TestClient(test_app) as test_client:
+        with TestClient(authorization_app) as test_client:
 
             yield test_client
 
     finally:
 
-        test_app.dependency_overrides.clear()
+        authorization_app.dependency_overrides.clear()
 
 
 def auth_headers(user):
