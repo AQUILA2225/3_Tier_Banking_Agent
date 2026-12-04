@@ -318,3 +318,50 @@ The following security integration points were verified:
 No production code changes were required.
 
 Step 8.14.2: COMPLETED
+
+### 18.3 Database and API Verification
+
+#### Database verification
+
+- PostgreSQL connectivity verified.
+- Alembic migration consistency verified.
+- All expected database tables verified.
+- Transfer confirmation constraints verified.
+- Audit log schema verified.
+
+#### API verification
+
+- FastAPI application startup successful.
+- Health endpoint: /api/v1/health
+- Service status: healthy.
+- Service name: banking-agent-backend.
+- All 16 API paths registered.
+- Transaction confirmation endpoints verified.
+
+#### Targeted regression results
+
+| Metric | Result |
+|---|---|
+| Tests passed | 249 |
+| Tests failed | 0 |
+| Warnings | 6 |
+| Execution time | 28.52 seconds |
+| Collection warnings | 0 |
+
+#### Verified test areas
+
+- API functionality and authorization.
+- Database-backed transaction confirmation.
+- Guardrail audit persistence.
+- Combined transaction execution security.
+
+#### Remaining limitations
+
+- Six third-party Typer/Click deprecation warnings remain.
+- Targeted regression does not replace full regression.
+- API registration alone does not guarantee correctness.
+
+No production code, dependency or migration changes
+were required.
+
+Step 8.14.3: COMPLETED
