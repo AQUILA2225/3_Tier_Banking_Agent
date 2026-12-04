@@ -766,7 +766,30 @@ banking tool execution.
 
 8.9 - Transaction Safety and Confirmation Guardrails
 
-- [ ] 8.9 Transaction safety and confirmation policy
+- [X] 8.9 Transaction safety and confirmation policy
+
+### Step 8.9 Achievements
+
+- Implemented immutable transaction snapshots.
+- Implemented confirmation evidence schemas.
+- Implemented transaction safety context.
+- Implemented TransactionSafetyPolicy.
+- Implemented GR007 ownership policy.
+- Implemented GR008 confirmation policy.
+- Implemented GR009 transaction validation policy.
+- Implemented GR010 fraud protection policy.
+- Implemented GR011 human review policy.
+- Implemented confirmation expiration checks.
+- Implemented confirmation replay state checks.
+- Implemented transaction modification detection.
+- Implemented UTC timestamp validation.
+- Implemented security decision aggregation.
+- Added confirmation schema and policy unit tests.
+- Verified existing backend regression tests.
+
+### Next Step
+
+8.10 - Centralized Guardrail Orchestration Service
 - [ ] 8.10 Guardrail orchestration service
 - [ ] 8.11 Transfer workflow and execution integration
 - [ ] 8.12 Guardrail audit logging

@@ -1222,3 +1222,127 @@ Step 8.8: COMPLETED
 Next step:
 
 8.9 - Transaction Safety and Confirmation Guardrails
+
+## 25. Transaction Safety and Confirmation Guardrails
+
+### 25.1 Implementation
+
+Files:
+
+- backend/app/schemas/confirmation.py
+- backend/app/guardrails/transaction_policy.py
+
+Class: TransactionSafetyPolicy
+Method: evaluate(context)
+Stage: TRANSACTION
+
+### 25.2 Security Policies
+
+- GR007 - Account Ownership
+- GR008 - Explicit Confirmation
+- GR009 - Transaction Validation
+- GR010 - Fraud Protection
+- GR011 - Human Review
+
+### 25.3 Confirmation Evidence
+
+Confirmation evidence is bound to:
+
+- Customer ID.
+- Transaction ID.
+- Source account ID.
+- Beneficiary ID.
+- Destination account ID.
+- Transfer amount.
+- Currency.
+- Transaction description.
+- Unique confirmation ID.
+- Issuance and expiration timestamps.
+- Confirmation and consumption timestamps.
+
+Default confirmation TTL: 300 seconds.
+
+All confirmation timestamps must use UTC.
+
+### 25.4 Transaction Safety Rules
+
+- Reject unauthorized ownership.
+- Require explicit customer confirmation.
+- Reject mismatched transaction snapshots.
+- Reject expired confirmation evidence.
+- Reject previously consumed evidence.
+- Reject future confirmation timestamps.
+- Reject excessive confirmation validity periods.
+- Require successful transaction validation.
+- Require successful fraud validation.
+- Require authorized human review when applicable.
+
+### 25.5 Decision Priority
+
+1. BLOCK
+2. REQUIRE_CONFIRMATION
+3. REQUIRE_HUMAN_REVIEW
+4. ALLOW
+
+### 25.6 Security Requirements
+
+Confirmation evidence and transaction safety
+contexts are internal backend contracts.
+
+They must never be constructed from untrusted
+customer requests or LLM-generated security flags.
+
+Ownership, transaction validation, fraud validation
+and human review results must originate from
+trusted backend services.
+
+The LLM cannot create confirmation evidence,
+approve reviews or authorize fund movement.
+
+### 25.7 Testing
+
+Files:
+
+- tests/unit/test_confirmation_schema.py
+- tests/unit/test_transaction_policy.py
+
+Tests cover immutable schemas, financial amounts,
+UUID validation, confirmation lifecycle, expiration,
+replay detection, transaction modification,
+ownership, fraud validation, human review,
+decision priority and safe result serialization.
+
+### 25.8 Current Limitations
+
+This step implements policy evaluation only.
+
+Confirmation evidence is not yet persisted.
+
+Replay detection depends on the supplied
+consumption state and is not concurrency-safe
+without persistent atomic consumption.
+
+Confirmation IDs are identifiers, not proof
+of authenticity.
+
+Trusted security flags must be derived from
+actual backend validation.
+
+Database-backed confirmation issuance,
+authenticated confirmation, row locking,
+atomic consumption and execution integration
+will be implemented in Step 8.11.
+
+The existing Phase 6 and Phase 7 financial
+security controls remain mandatory.
+
+ALLOW does not independently authorize
+transaction execution.
+
+### 25.9 Implementation Status
+
+Step 8.9: COMPLETED
+
+Next step:
+
+8.10 - Centralized Guardrail Orchestration Service
