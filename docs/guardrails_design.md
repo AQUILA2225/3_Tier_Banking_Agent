@@ -2233,3 +2233,62 @@ Step 8.12: COMPLETED
 
 Next:
 Step 8.13 - Security and Adversarial Testing
+
+## 29. Phase 8 Completion and Phase 9 Integration Contract
+
+### 29.1 Mandatory AI Agent Security Requirements
+
+1. Authenticate and authorize customers before agent execution.
+2. Use evaluate_input_audited for incoming messages.
+3. Implement banking scope restriction (GR004).
+4. Use evaluate_tool_audited before every tool execution.
+5. Execute only approved banking tools.
+6. Obtain customer identity from trusted backend context.
+7. Enforce backend-controlled tool call limits.
+8. Use existing banking services for database operations.
+9. Use verified backend data for financial responses.
+10. Use evaluate_output_audited before releasing AI responses.
+11. Fail closed when mandatory security checks fail.
+12. Prevent exposure of sensitive data in logs and responses.
+
+### 29.2 Approved Agent Tools
+
+- get_accounts
+- get_account_balance
+- get_beneficiaries
+- get_transaction_history
+- get_transaction_status
+- initiate_transfer
+
+### 29.3 Prohibited Agent Capabilities
+
+The AI agent must not:
+
+- Execute arbitrary SQL, Python or shell commands.
+- Modify account balances directly.
+- Approve or execute transfers directly.
+- Bypass authentication or authorization.
+- Disable fraud detection or guardrails.
+- Generate trusted customer confirmation evidence.
+- Generate trusted human review approval evidence.
+- Fabricate financial information.
+- Access another customer's banking information.
+
+### 29.4 Security Trust Boundary
+
+Gemini and LangChain are responsible for understanding
+customer requests and orchestrating approved tools.
+
+The FastAPI backend remains responsible for authentication,
+authorization, transaction validation, fraud protection,
+confirmation, human review enforcement and database integrity.
+
+LLM responses and tool arguments must be treated as
+untrusted data.
+
+### 29.5 Final Status
+
+Phase 8 - Guardrails and Transaction Safety: COMPLETED
+
+Next phase:
+Phase 9 - AI Agent Development and LLM Integration

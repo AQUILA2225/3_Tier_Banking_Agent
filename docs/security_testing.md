@@ -365,3 +365,64 @@ No production code, dependency or migration changes
 were required.
 
 Step 8.14.3: COMPLETED
+
+### 18.4 Final Security Verification and Phase 9 Readiness
+
+#### Final regression baseline
+
+| Metric | Result |
+|---|---|
+| Total tests passed | 3095 |
+| Failed tests | 0 |
+| Combined statement and branch coverage | 97.38% |
+| Coverage target | 97% |
+| Coverage target achieved | Yes |
+| Full regression duration | 304.86 seconds |
+| Final targeted regression | 249 passed |
+| Targeted regression duration | 28.52 seconds |
+| Pytest collection warning | Resolved |
+| Dependency compatibility | Passed |
+
+Coverage metrics are based on Step 8.13.8.
+Subsequent targeted verification passed successfully.
+
+#### Security acceptance criteria
+
+- [x] Input validation implemented.
+- [x] Prompt injection protection implemented.
+- [x] Sensitive information protection implemented.
+- [x] Structured output validation implemented.
+- [x] Tool allowlist and argument validation implemented.
+- [x] Transaction ownership validation implemented.
+- [x] Explicit customer confirmation implemented.
+- [x] Confirmation expiration and replay protection implemented.
+- [x] Fraud execution protection implemented.
+- [x] Mandatory human review enforcement implemented.
+- [x] Guardrail audit persistence implemented.
+- [x] Fail-closed protection implemented.
+- [x] Adversarial security testing completed.
+- [x] Full regression coverage target achieved.
+- [x] Database and API verification completed.
+
+#### Known limitations
+
+- Pattern-based protection cannot detect every attack.
+- Some defensive branches remain uncovered.
+- Third-party dependency warnings remain.
+- Banking scope restriction (GR004) is deferred to Phase 9.
+- Live LLM security behaviour requires Phase 9 testing.
+- Complete human review functionality requires Phase 10.
+- Test coverage does not guarantee complete security.
+- The application is a simulated banking system and is
+  not certified for real-world financial operations.
+
+#### Final decision
+
+Phase 8 implementation and planned verification are complete.
+
+The backend is ready to begin Phase 9 development,
+subject to the documented security requirements.
+
+Step 8.14.4: COMPLETED
+Step 8.14: COMPLETED
+Phase 8: COMPLETED
