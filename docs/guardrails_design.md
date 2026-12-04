@@ -1841,3 +1841,48 @@ Step 8.11.6: COMPLETED
 
 Next:
 8.11.7 - Integration, Replay and Concurrency Testing
+
+### 27.7 Integration, Replay and Concurrency Testing
+
+New test files:
+
+- tests/integration/test_concurrent_confirmations.py
+- tests/integration/test_confirmation_api_database.py
+
+Concurrency verification:
+
+- Concurrent confirmation issuance.
+- Concurrent expired confirmation replacement.
+- Concurrent low-risk confirmation acceptance.
+- Concurrent confirmation requiring human review.
+- Concurrent foreign customer confirmation.
+- Concurrent confirmation and execution.
+- Concurrent execution after genuine customer consent.
+- Concurrent replay after completed execution.
+
+Database-backed API verification:
+
+- Complete confirmation and execution lifecycle.
+- Confirmation replay rejection.
+- Cross-customer ownership protection.
+- Expired and superseded confirmation rejection.
+- Mandatory human review enforcement.
+- Atomic rollback and successful retry.
+
+Safety guarantees verified by passing tests:
+
+- Independent PostgreSQL worker connections.
+- Isolated test database.
+- Scoped test data cleanup.
+- Single confirmation consumption.
+- Single financial execution.
+- Balance conservation.
+- No duplicate completion audit.
+- Confirmation failure rollback.
+
+New tests: 14
+
+Step 8.11.7: COMPLETED
+
+Next:
+8.11.8 - Regression Verification and Documentation
