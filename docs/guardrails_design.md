@@ -2062,3 +2062,48 @@ Next:
 
 8.13 - Security, Adversarial and Regression Testing
 8.14 - Final Verification and Documentation
+
+### 28.2 Guardrail Audit Schemas and Service
+
+Implemented components:
+
+- GuardrailAuditEvent
+- GuardrailAuditRecord
+- resolve_audit_event
+- GuardrailAuditService
+- GuardrailAuditError
+
+Security controls:
+
+- Strict immutable audit schemas.
+- Automatic audit event classification.
+- Event and evaluation consistency validation.
+- Nil UUID rejection.
+- Unknown metadata rejection.
+- Nested evaluation revalidation.
+- Explicit safe metadata allowlist.
+- Unique audit event UUID.
+- Sanitized audit persistence errors.
+
+Persistence methods:
+
+- record_in_transaction:
+  Caller controls transaction commit and rollback.
+
+- record_independent:
+  Service controls transaction commit and rollback.
+
+Audit failures raise GuardrailAuditError.
+
+Existing authentication audit behavior is unchanged.
+
+No database migration is required.
+
+Database-level persistence, duplicate rejection,
+rollback and workflow integration will be verified
+in subsequent substeps.
+
+Step 8.12.2: COMPLETED
+
+Next:
+8.12.3 - Guardrail Orchestration Audit Integration
