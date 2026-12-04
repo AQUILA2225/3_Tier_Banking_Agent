@@ -1786,3 +1786,58 @@ Step 8.11.5: COMPLETED
 
 Next:
 8.11.6 - Confirmation API Endpoints and Authorization
+
+### 27.6 Confirmation API Endpoints and Authorization
+
+New components:
+
+- ConfirmTransferRequest
+- ConfirmationResponse
+- Confirmation API tests
+
+New endpoints:
+
+POST /api/v1/transactions/{transaction_id}/confirmation
+
+POST /api/v1/transactions/{transaction_id}/confirm
+
+Security controls:
+
+- JWT access token authentication.
+- Customer-only transfer initiation permission.
+- Trusted-origin validation.
+- CSRF protection.
+- Transaction ownership validation.
+- Explicit boolean customer consent.
+- Strict request schema validation.
+- Nil UUID rejection.
+- Internal field rejection.
+- Safe public confirmation response.
+- No-store response caching policy.
+- Request ID propagation.
+- Confirmation expiration enforcement.
+- Confirmation replay protection.
+- Mandatory fraud and human review protection.
+
+Confirmation acceptance does not execute fund transfers.
+
+Low-risk transactions become APPROVED.
+
+Medium/high-risk transactions remain PENDING_REVIEW.
+
+No public approval, execution or consumption
+endpoints are exposed.
+
+Existing transaction initiation, history and
+detail endpoints remain unchanged.
+
+API tests use mocked services to verify routing,
+authentication, authorization and error handling.
+
+Database-backed confirmation concurrency testing
+is scheduled for Step 8.11.7.
+
+Step 8.11.6: COMPLETED
+
+Next:
+8.11.7 - Integration, Replay and Concurrency Testing

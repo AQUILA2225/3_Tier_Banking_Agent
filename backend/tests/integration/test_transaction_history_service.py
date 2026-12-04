@@ -35,6 +35,9 @@ from app.services.transaction_history_service import (
 )
 
 
+from tests.integration.approval_helpers import approve_for_test
+
+
 pytestmark = pytest.mark.integration
 
 
@@ -521,11 +524,9 @@ def test_completed_transaction_status(
 
     with db_session.begin():
 
-        TransactionRepository(
-            db_session
-        ).update_status(
-            transaction_id=transaction.id,
-            target_status=TransactionStatus.APPROVED
+        approve_for_test(
+            db_session,
+            transaction.id
         )
 
     # Internal test-only execution.
