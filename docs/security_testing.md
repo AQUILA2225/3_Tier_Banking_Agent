@@ -199,3 +199,62 @@ Step 8.13.6: COMPLETED
 - Verified related unit and database audit regression tests.
 
 Step 8.13.7: COMPLETED
+
+## 17. Step 8.13.8 - Coverage Improvement and Full Security Regression
+
+### 17.1 Initial Regression
+
+- Passed tests: 3069
+- Failed tests: 0
+- Overall coverage: 96.68%
+- Warnings: 44
+
+### 17.2 Targeted Coverage Improvement
+
+Added 26 defensive security tests:
+
+- Guardrail defensive paths: 7
+- Fraud execution defensive paths: 10
+- Confirmation defensive paths: 9
+
+Coverage improvements:
+
+- Fraud execution guard: 82.61% to 100%
+- Guardrail service: 95.70% to 100%
+- Transfer confirmation service: 87.79% to 94.37%
+
+### 17.3 Final Regression Results
+
+Date: 2026-12-04
+Python: 3.12.6
+
+- Total passed tests: 3095
+- Failed tests: 0
+- Total statements: 3924
+- Missed statements: 69
+- Total branches: 924
+- Partial branches: 56
+- Overall coverage: 97.38%
+- Warnings: 44
+- Execution time: 304.86 seconds
+
+### 17.4 Security Testing Summary
+
+- Initial security testing baseline: 2985 tests
+- New adversarial tests: 84
+- New defensive coverage tests: 26
+- Total additional security tests: 110
+- Final automated test count: 3095
+- Overall coverage target of 97% achieved.
+
+### 17.5 Remaining Limitations
+
+- Some defensive branches remain uncovered.
+- Dependency deprecation warnings remain.
+- One pytest collection warning requires review.
+- Coverage does not guarantee absence of vulnerabilities.
+- Live LLM security testing is deferred to Phase 9.
+- Complete HITL integration is deferred to Phase 10.
+
+Step 8.13.8: COMPLETED
+Step 8.13: COMPLETED

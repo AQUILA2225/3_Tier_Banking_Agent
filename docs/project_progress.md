@@ -844,7 +844,7 @@ banking tool execution.
     - [X] 8.13.5 Transaction and confirmation adversarial tests
     - [X] 8.13.6 Authorization, fraud and HITL bypass tests
     - [X] 8.13.7 Audit security and fail-closed adversarial tests
-    - [ ] 8.13.8 Coverage improvement and full security regression
+    - [X] 8.13.8 Coverage improvement and full security regression
 
 - [ ] 8.14 Final verification and documentation
 
