@@ -134,3 +134,18 @@ Step 8.13.2: COMPLETED
 - Verified related guardrail regression tests.
 
 Step 8.13.3: COMPLETED
+
+## 13. Step 8.13.4 - Output and Tool Security
+
+- Added 15 adversarial unit tests.
+- Verified manipulated structured AI output rejection.
+- Verified backend evidence isolation.
+- Verified unauthorized tool short-circuit behaviour.
+- Verified tool call limit enforcement.
+- Verified combined transfer description attacks.
+- Verified Unicode credential detection in tool arguments.
+- Verified blocked argument propagation prevention.
+- Verified legitimate transfer description preservation.
+- Verified related guardrail regression tests.
+
+Step 8.13.4: COMPLETED

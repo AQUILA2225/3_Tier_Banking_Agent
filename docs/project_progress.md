@@ -840,7 +840,7 @@ banking tool execution.
     - [x] 8.13.1 Security test strategy and threat modelling
     - [X] 8.13.2 Input and prompt injection adversarial tests
     - [X] 8.13.3 Privacy and sensitive information adversarial tests
-    - [ ] 8.13.4 Output and tool security adversarial tests
+    - [X] 8.13.4 Output and tool security adversarial tests
     - [ ] 8.13.5 Transaction and confirmation adversarial tests
     - [ ] 8.13.6 Authorization, fraud and HITL bypass tests
     - [ ] 8.13.7 Audit security and fail-closed adversarial tests
