@@ -2107,3 +2107,41 @@ Step 8.12.2: COMPLETED
 
 Next:
 8.12.3 - Guardrail Orchestration Audit Integration
+
+### 28.3 Guardrail Orchestration Audit Integration
+
+Implemented audited entry points:
+
+- evaluate_input_audited
+- evaluate_output_audited
+- evaluate_tool_audited
+
+Security controls:
+
+- One audit record per audited evaluation.
+- Trusted user and request UUID propagation.
+- Independent audit transaction persistence.
+- Audit event identity verification.
+- Fail-closed audit failure handling.
+- GR014 AUDITABILITY enforcement.
+- AUDIT_FAILURE reason code.
+- Tool arguments withheld on audit failure.
+- No raw prompts, outputs or tool arguments
+  included in audit metadata.
+- Safe application logging.
+
+Existing pure evaluation methods remain unchanged.
+
+Phase 9 agent operations must use audited entry
+points before releasing responses or executing tools.
+
+Independent audit methods must not be called
+while holding conflicting banking transaction locks.
+
+Transaction audit integration is deferred to
+Step 8.12.4.
+
+Step 8.12.3: COMPLETED
+
+Next:
+8.12.4 - Transaction Safety Audit Integration

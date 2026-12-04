@@ -1,3 +1,6 @@
+import logging
+from uuid import UUID
+
 from app.guardrails.config import (
     DEFAULT_GUARDRAIL_CONFIG,
     GuardrailConfig,
@@ -26,6 +29,13 @@ from app.schemas.guardrail import (
     GuardrailReasonCode,
     GuardrailStage,
 )
+
+from app.services.guardrail_audit_service import (
+    GuardrailAuditError,
+    GuardrailAuditService,
+)
+
+logger = logging.getLogger(__name__)
 
 
 class GuardrailService:
@@ -424,3 +434,96 @@ class GuardrailService:
         except Exception:
 
             return self._fail_closed(stage)
+
+    def _audit_failure(
+        self,
+        stage: GuardrailStage,
+    ) -> GuardrailEvaluationResult:
+        return self._aggregate(stage, [GuardrailCheckResult(
+            policy_id=GuardrailPolicyId.AUDITABILITY,
+            stage=stage,
+            decision=GuardrailDecision.BLOCK,
+            reason_code=GuardrailReasonCode.AUDIT_FAILURE,
+            policy_version=self.config.policy_version,
+        )])
+
+    def _audit_evaluation(
+        self,
+        evaluation: GuardrailEvaluationResult,
+        *,
+        stage: GuardrailStage,
+        user_id: UUID | None,
+        request_id: UUID | None,
+    ) -> GuardrailEvaluationResult:
+        try:
+            if evaluation.stage != stage:
+                raise ValueError("Unexpected audit stage.")
+            record = GuardrailAuditService.build_record(
+                evaluation,
+                user_id=user_id,
+                request_id=request_id,
+            )
+            event_id = GuardrailAuditService.record_independent(record)
+            if event_id != record.event_id:
+                raise RuntimeError("Unexpected audit event ID.")
+            return evaluation
+        except GuardrailAuditError:
+            # Persistence service already emits a safe failure log.
+            return self._audit_failure(stage)
+        except Exception:
+            logger.error("GUARDRAIL_AUDIT_FAILED")
+            return self._audit_failure(stage)
+
+    def evaluate_input_audited(
+        self,
+        message: object,
+        *,
+        user_id: UUID | None = None,
+        request_id: UUID | None = None,
+    ) -> GuardrailEvaluationResult:
+        """Evaluate and audit outside a banking write transaction."""
+        return self._audit_evaluation(
+            self.evaluate_input(message),
+            stage=GuardrailStage.INPUT,
+            user_id=user_id,
+            request_id=request_id,
+        )
+
+    def evaluate_output_audited(
+        self,
+        output: object,
+        *,
+        trusted_response_types: frozenset[AgentResponseType] = frozenset(),
+        user_id: UUID | None = None,
+        request_id: UUID | None = None,
+    ) -> GuardrailEvaluationResult:
+        """Evaluate and audit before releasing an agent response."""
+        return self._audit_evaluation(
+            self.evaluate_output(
+                output, trusted_response_types=trusted_response_types,
+            ),
+            stage=GuardrailStage.OUTPUT,
+            user_id=user_id,
+            request_id=request_id,
+        )
+
+    def evaluate_tool_audited(
+        self,
+        tool_name: object,
+        arguments_json: object,
+        *,
+        completed_calls: object,
+        user_id: UUID | None = None,
+        request_id: UUID | None = None,
+    ) -> tuple[GuardrailEvaluationResult, ToolArguments | None]:
+        """Release validated arguments only after successful auditing."""
+        evaluation, arguments = self.evaluate_tool(
+            tool_name, arguments_json, completed_calls=completed_calls,
+        )
+        result = self._audit_evaluation(
+            evaluation,
+            stage=GuardrailStage.TOOL,
+            user_id=user_id,
+            request_id=request_id,
+        )
+        return result, arguments if result.is_allowed else None
