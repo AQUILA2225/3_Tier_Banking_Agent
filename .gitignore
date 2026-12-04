@@ -25,3 +25,5 @@ dist/
 .coverage.*
 htmlcov/
 coverage.xml
+
+security_test_inventory.txt

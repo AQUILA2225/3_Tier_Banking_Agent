@@ -106,3 +106,16 @@ Verify the security of the banking agent against malicious inputs, unauthorized 
 Step 8.13.1: COMPLETED
 
 Next: Step 8.13.2 – Input and Prompt Injection Adversarial Tests
+
+## 11. Step 8.13.2 - Input and Prompt Injection
+
+- Added 12 adversarial unit tests.
+- Verified combined Unicode normalization.
+- Verified multiple prompt injection patterns.
+- Verified input validation priority.
+- Verified guardrail short-circuit behaviour.
+- Verified sensitive information exclusion.
+- Verified legitimate multilingual banking requests.
+- Verified related guardrail regression tests.
+
+Step 8.13.2: COMPLETED

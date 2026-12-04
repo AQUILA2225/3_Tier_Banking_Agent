@@ -833,6 +833,18 @@ banking tool execution.
     - [X] 8.12.4 Transaction safety audit integration
     - [X] 8.12.5 Audit security tests and regression verification
 
+- [X] 8.13 Security and regression testing
+
 - [ ] 8.13 Security and regression testing
+
+    - [x] 8.13.1 Security test strategy and threat modelling
+    - [X] 8.13.2 Input and prompt injection adversarial tests
+    - [ ] 8.13.3 Privacy and sensitive information adversarial tests
+    - [ ] 8.13.4 Output and tool security adversarial tests
+    - [ ] 8.13.5 Transaction and confirmation adversarial tests
+    - [ ] 8.13.6 Authorization, fraud and HITL bypass tests
+    - [ ] 8.13.7 Audit security and fail-closed adversarial tests
+    - [ ] 8.13.8 Coverage improvement and full security regression
+
 - [ ] 8.14 Final verification and documentation
 
