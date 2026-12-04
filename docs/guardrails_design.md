@@ -1889,6 +1889,24 @@ Next:
 
 ### 27.8 Regression Verification and Documentation
 
+#### Verified Regression Baseline
+
+- Verification date: 2026-12-04
+- Python version: 3.12.6
+- Total tests passed: 2888
+- Failed tests: 0
+- Warnings: 26
+- Overall coverage: 96.59%
+- Total statements: 3768
+- Missed statements: 86
+- Total branches: 894
+- Partial branches: 71
+- Execution time: 321.84 seconds
+
+Regression verification: PASSED
+
+Step 8.11: COMPLETED
+
 Step 8.11 - Transfer Workflow and Execution
 Security Integration
 
@@ -1940,5 +1958,107 @@ Step 8.11: COMPLETED
 Remaining Phase 8 work:
 
 8.12 - Guardrail Audit Integration
+
+## 28. Guardrail Audit Integration
+
+### 28.1 Audit Architecture and Event Definitions
+
+Policy: GR014 - AUDITABILITY
+
+Objectives:
+
+- Persist guardrail evaluation decisions.
+- Record security violations.
+- Protect sensitive customer information.
+- Preserve existing audit functionality.
+- Prevent audit failures from bypassing security.
+
+Database strategy:
+
+- Reuse the existing audit_logs table.
+- No new database migration is currently required.
+- Preserve the existing authentication AuditService.
+- Implement a dedicated GuardrailAuditService.
+
+Audit event registry:
+
+- GUARDRAIL_EVALUATION_ALLOWED
+- GUARDRAIL_INPUT_BLOCKED
+- GUARDRAIL_PROMPT_INJECTION_BLOCKED
+- GUARDRAIL_PRIVACY_BLOCKED
+- GUARDRAIL_SCOPE_BLOCKED
+- GUARDRAIL_OUTPUT_BLOCKED
+- GUARDRAIL_TOOL_BLOCKED
+- GUARDRAIL_CONFIRMATION_REQUIRED
+- GUARDRAIL_TRANSACTION_BLOCKED
+- GUARDRAIL_HUMAN_REVIEW_REQUIRED
+- GUARDRAIL_EVALUATION_FAILED
+
+GUARDRAIL_AUDIT_FAILED is a safe application
+logging event used when audit persistence fails.
+
+Allowed audit metadata:
+
+- Audit event type.
+- Guardrail stage.
+- Policy identifier.
+- Policy version.
+- Overall decision.
+- Individual check decisions.
+- Safe reason codes.
+- Trusted customer UUID.
+- Verified transaction UUID.
+- Request UUID.
+- Database-generated timestamp.
+
+Prohibited audit metadata:
+
+- Raw customer prompts.
+- Raw LLM responses.
+- Raw tool arguments.
+- Passwords, OTPs and PINs.
+- Authentication tokens.
+- API keys and database credentials.
+- Account numbers and card details.
+- Raw exception messages.
+- Arbitrary user-provided metadata.
+
+Transaction boundaries:
+
+- Accepted financial operations and mandatory
+  audit records must commit atomically.
+- Rejected financial operations must roll back
+  before independent audit persistence.
+- Non-transaction guardrail evaluations use
+  independent audit transactions.
+- Independent audit writes must not reference
+  uncommitted database records.
+- Audit failures must never authorize protected
+  operations.
+- Previously committed financial operations must
+  not be repeated because of audit failure.
+
+Duplicate prevention:
+
+- One audit event per guardrail evaluation.
+- Audit recording occurs at the integration boundary.
+- Individual validators do not persist audit records.
+- Request IDs are correlation identifiers and are
+  not unique audit event identifiers.
+
+Implementation constraints:
+
+- Strict immutable Pydantic audit schemas.
+- Explicit metadata allowlist.
+- Trusted backend identity and transaction context.
+- Safe exception handling.
+- Existing authentication audit behavior preserved.
+- Existing fraud and transaction audits preserved.
+
+Step 8.12.1: COMPLETED
+
+Next:
+8.12.2 - Guardrail Audit Schemas and Service
+
 8.13 - Security, Adversarial and Regression Testing
 8.14 - Final Verification and Documentation

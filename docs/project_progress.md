@@ -824,7 +824,14 @@ banking tool execution.
 - [X] 8.11.6 Confirmation API endpoints and authorization
 - [X] 8.11.7 Integration, replay and concurrency testing
 - [X] 8.11.8 Regression verification and documentation
+
 - [ ] 8.12 Guardrail audit logging
+
+    - [x] 8.12.1 Audit architecture and event definitions
+    - [ ] 8.12.2 Guardrail audit schemas and service
+    - [ ] 8.12.3 Guardrail orchestration audit integration
+    - [ ] 8.12.4 Transaction safety audit integration
+    - [ ] 8.12.5 Audit security tests and regression verification
 - [ ] 8.13 Security and regression testing
 - [ ] 8.14 Final verification and documentation
 
