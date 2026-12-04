@@ -1527,3 +1527,59 @@ customer consent or snapshot consistency.
 Step 8.11.1: COMPLETED
 
 Next: 8.11.2 - Confirmation Repository
+
+### 27.2 Confirmation Repository
+
+File:
+backend/app/repositories/transfer_confirmation_repository.py
+
+Class: TransferConfirmationRepository
+
+Methods:
+
+- create()
+- get_by_id_and_customer_id()
+- get_latest()
+- get_consumed()
+- mark_confirmed()
+- mark_consumed()
+
+Security controls:
+
+- Customer-scoped confirmation retrieval.
+- Optional PostgreSQL row-level locking.
+- UTC timestamp validation.
+- Confirmation validity period validation.
+- Confirmation lifecycle enforcement.
+- Duplicate confirmation rejection.
+- Expired confirmation rejection.
+- Repeated consumption rejection.
+- Multiple consumption prevention.
+- Database constraint protection.
+- Transaction rollback support.
+
+Repository methods flush changes without
+committing independently.
+
+The service layer must acquire the parent
+transaction lock before confirmation mutations.
+
+The repository does not authenticate customers,
+verify snapshot consistency or prove customer consent.
+
+The repository accepts timestamps from trusted
+backend services. It does not independently
+determine the current time.
+
+Concurrent consumption must be serialized through
+parent transaction locking. The partial unique
+index provides additional database protection.
+
+Integration tests:
+
+tests/integration/test_transfer_confirmation_repository.py
+
+Step 8.11.2: COMPLETED
+
+Next:
+8.11.3 - Confirmation Issuance and Verification Service
