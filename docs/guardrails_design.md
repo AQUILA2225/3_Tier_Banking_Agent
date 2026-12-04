@@ -2145,3 +2145,39 @@ Step 8.12.3: COMPLETED
 
 Next:
 8.12.4 - Transaction Safety Audit Integration
+
+### 28.4 Transaction Safety Audit Integration
+
+Implemented components:
+
+- TransactionGuardrailRejected
+- Transactional guardrail audit persistence
+- Post-rollback rejection audit handling
+- Mandatory audit failure handling
+
+Security controls:
+
+- Guardrail audit persistence before confirmation
+  consumption.
+- Atomic confirmation, approval and audit persistence.
+- Independent rejection auditing after rollback.
+- Safe HTTP 503 response on audit persistence failure.
+- Trusted customer, transaction and request IDs.
+- Existing confirmation replay protection preserved.
+- Existing fraud and execution protections preserved.
+- No sensitive information in guardrail audit metadata.
+
+Testing:
+
+- Six additional integration test cases.
+- Existing workflow regression tests preserved.
+- Independent audit boundary tested using mocks.
+- Actual independent database commit verification
+  deferred to Step 8.12.5.
+
+No database migration required.
+
+Step 8.12.4: COMPLETED
+
+Next:
+8.12.5 - Audit Security Tests and Regression Verification

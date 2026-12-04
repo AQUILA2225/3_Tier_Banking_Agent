@@ -48,6 +48,18 @@ from app.services.transfer_validation_service import (
     TransferValidationService,
 )
 
+from app.schemas.guardrail_audit import GuardrailAuditRecord
+from app.services.guardrail_audit_service import GuardrailAuditService
+
+
+class TransactionGuardrailRejected(ConflictException):
+    """Carry safe evaluation evidence to the transaction owner."""
+
+    def __init__(self, record: GuardrailAuditRecord):
+        super().__init__("Transaction safety validation failed.")
+        self.record = record
+
+
 class TransferWorkflow:
 
     def __init__(
@@ -374,11 +386,19 @@ class TransferWorkflow:
             else GuardrailDecision.ALLOW
         )
 
-        if evaluation.decision != expected_decision:
+        record = GuardrailAuditService.build_record(
+            evaluation,
+            user_id=user_id,
+            transaction_id=transaction_id,
+            request_id=request_id,
+        )
 
-            raise ConflictException(
-                "Transaction safety validation failed."
-            )
+        if evaluation.decision != expected_decision:
+            # The transaction owner must roll back before auditing.
+            raise TransactionGuardrailRejected(record)
+
+        # Mandatory audit shares the confirmation transaction.
+        GuardrailAuditService.record_in_transaction(self.db, record)
 
         # 8. Consume customer confirmation atomically.
 

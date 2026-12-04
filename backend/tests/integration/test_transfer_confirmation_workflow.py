@@ -487,7 +487,10 @@ def test_guardrail_block_rolls_back_confirmation(
         service.workflow.guardrails,
         "evaluate_transaction",
         return_value=blocked,
-    ):
+    ), patch(
+        "app.services.transfer_service.GuardrailAuditService.record_independent",
+        side_effect=lambda record: record.event_id,
+    ) as rejection_audit:
 
         with pytest.raises(ConflictException):
 
@@ -497,6 +500,8 @@ def test_guardrail_block_rolls_back_confirmation(
                 result.transaction.id,
                 evidence.confirmation_id,
             )
+
+    rejection_audit.assert_called_once()
 
     with db_session.begin():
 

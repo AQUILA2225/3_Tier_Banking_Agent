@@ -7,7 +7,8 @@ from app.core.exceptions import (
     ConflictException,
     ForbiddenException,
     NotFoundException,
-    UnauthorizedException
+    UnauthorizedException,
+    ServiceUnavailableException,
 )
 
 from app.models import (
@@ -37,7 +38,14 @@ from app.services.transfer_execution_service import (
 from app.services.transfer_validation_service import (
     TransferValidationService
 )
-from app.workflows.transfer_workflow import TransferWorkflow
+from app.workflows.transfer_workflow import (
+    TransferWorkflow,
+    TransactionGuardrailRejected,
+)
+from app.services.guardrail_audit_service import (
+    GuardrailAuditError,
+    GuardrailAuditService,
+)
 from app.services.transfer_confirmation_service import (
     TransferConfirmationService,
 )
@@ -321,13 +329,27 @@ class TransferService:
 
         self._require_clean_session()
 
-        with self.db.begin():
+        try:
+            with self.db.begin():
+                response = self.workflow.confirm_pending_transfer(
+                    user_id=user_id,
+                    transaction_id=transaction_id,
+                    confirmation_id=confirmation_id,
+                    request_id=request_id,
+                )
 
-            response = self.workflow.confirm_pending_transfer(
-                user_id=user_id,
-                transaction_id=transaction_id,
-                confirmation_id=confirmation_id,
-                request_id=request_id,
-            )
+        except TransactionGuardrailRejected as exc:
+            # The context manager has rolled back and released locks.
+            try:
+                GuardrailAuditService.record_independent(exc.record)
+            except GuardrailAuditError:
+                raise ServiceUnavailableException() from None
+
+            raise ConflictException(
+                "Transaction safety validation failed."
+            ) from None
+
+        except GuardrailAuditError:
+            raise ServiceUnavailableException() from None
 
         return response
