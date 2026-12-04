@@ -851,3 +851,118 @@ Step 8.5: COMPLETED
 Next step:
 
 8.6 - Sensitive Information and Privacy Protection
+
+## 22. Sensitive Information and Privacy Protection
+
+### 22.1 Implementation
+
+File: backend/app/guardrails/privacy_guard.py
+
+Class: PrivacyGuard
+Method: validate(message, stage)
+Policy: GR003 - Sensitive Information Protection
+
+Supported stages:
+
+- INPUT
+- OUTPUT
+
+### 22.2 Sensitive Information Categories
+
+- Passwords and passcodes.
+- One-time passwords.
+- PINs and MPINs.
+- CVV and CVC codes.
+- Labelled Aadhaar numbers.
+- PAN numbers.
+- Labelled bank account numbers.
+- Labelled payment card numbers.
+- Payment card candidates passing the Luhn checksum.
+- API keys.
+- Access and refresh tokens.
+- JWT tokens.
+- Private key headers.
+
+### 22.3 Detection Techniques
+
+- Regular expression pattern matching.
+- Unicode NFKC normalization.
+- Unicode case folding.
+- Unicode format character removal.
+- Unicode decimal digit normalization.
+- Whitespace normalization.
+- Luhn checksum validation.
+
+### 22.4 Privacy Policy
+
+Detected sensitive information is blocked.
+
+The original message is not modified.
+
+Guardrail results contain standardized reason
+codes instead of raw sensitive information.
+
+No external LLM or validation service is called.
+
+Masked account and card numbers are supported.
+
+### 22.5 Validation Flow
+
+1. Validate stage.
+2. Validate message type.
+3. Validate message length and characters.
+4. Normalize message for detection.
+5. Evaluate sensitive information patterns.
+6. Evaluate payment card candidates.
+7. Return BLOCK or ALLOW.
+
+### 22.6 Testing
+
+File: tests/unit/test_privacy_guard.py
+
+Tests cover:
+
+- Sensitive information detection.
+- Input and output stages.
+- Masked financial identifiers.
+- Normal banking requests.
+- Unicode normalization.
+- Luhn checksum validation.
+- Invalid input and output handling.
+- Configuration boundaries.
+- Safe result serialization.
+- Validation priority.
+
+### 22.7 Current Limitations
+
+Pattern-based detection cannot identify every
+form of sensitive information.
+
+False positives and false negatives are possible.
+
+Unlabelled account numbers, Aadhaar numbers,
+passwords and unknown token formats may not
+be detected.
+
+Luhn validation does not verify card ownership
+or the existence of a payment card.
+
+PrivacyGuard is not yet integrated into the
+agent orchestration workflow.
+
+Structured tool results must be minimized and
+masked before being sent to an external LLM.
+
+Authentication credentials must never be included
+in LLM context.
+
+ALLOW does not guarantee that a message contains
+no sensitive information.
+
+### 22.8 Implementation Status
+
+Step 8.6: COMPLETED
+
+Next step:
+
+8.7 - Output Validation Guardrails

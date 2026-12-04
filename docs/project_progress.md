@@ -696,7 +696,26 @@ banking tool execution.
 
 8.6 - Sensitive Information and Privacy Protection
 
-- [ ] 8.6 Sensitive information and privacy protection
+- [X] 8.6 Sensitive information and privacy protection
+
+### Step 8.6 Achievements
+
+- Implemented PrivacyGuard.
+- Implemented GR003 sensitive information policy.
+- Implemented input and output privacy validation.
+- Implemented password and OTP detection.
+- Implemented PIN and CVV detection.
+- Implemented financial identifier detection.
+- Implemented Aadhaar and PAN detection.
+- Implemented API key and token detection.
+- Implemented Luhn checksum validation.
+- Implemented Unicode decimal normalization.
+- Preserved masked financial identifier support.
+- Implemented safe guardrail result serialization.
+- Added privacy guardrail unit tests.
+- Verified existing backend regression tests.
+
+
 - [ ] 8.7 Output validation guardrails
 - [ ] 8.8 Banking tool argument validation
 - [ ] 8.9 Transaction safety and confirmation policy
