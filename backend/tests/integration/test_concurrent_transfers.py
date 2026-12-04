@@ -21,7 +21,8 @@ from app.models import (
     TransactionStatus,
     AuditLog,
     Review,
-    FraudAssessment
+    FraudAssessment,
+    TransferConfirmation
 )
 
 from app.repositories.transaction_repository import (
@@ -240,6 +241,15 @@ def banking_data(test_engine):
                     db.execute(
                         delete(FraudAssessment).where(
                             FraudAssessment.transaction_id.in_(
+                                transaction_ids
+                            )
+                        )
+                    )
+
+                    # Delete dependent transfer confirmation records.
+                    db.execute(
+                        delete(TransferConfirmation).where(
+                            TransferConfirmation.transaction_id.in_(
                                 transaction_ids
                             )
                         )
