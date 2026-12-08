@@ -875,5 +875,21 @@ Status: IN PROGRESS
   - [X] 9.1.2 Request lifecycle and security boundaries
   - [X] 9.1.3 Tool execution and transaction workflow design
   - [X] 9.1.4 Conversation memory and failure-handling design
-  - [ ] 9.1.5 Architecture documentation and final review
+  - [X] 9.1.5 Architecture documentation and final review
+
+- [ ] 9.2 LLM and LangChain Dependency Setup
+- [ ] 9.3 Agent Configuration and Data Schemas
+- [ ] 9.4 Gemini LLM Client Integration
+- [ ] 9.5 Prompt Engineering and Banking Scope Restriction
+- [ ] 9.6 Banking Tool Development
+- [ ] 9.7 Secure Tool Registry and Execution
+- [ ] 9.8 Conversation Management and Memory
+- [ ] 9.9 LangChain Agent Orchestration
+- [ ] 9.10 Agent Guardrail Integration
+- [ ] 9.11 AI-Assisted Transaction Workflow
+- [ ] 9.12 Agent Response Generation and Financial Grounding
+- [ ] 9.13 Agent REST API Development
+- [ ] 9.14 Agent Observability and Operational Reliability
+- [ ] 9.15 Agent Testing and Security Regression
+- [ ] 9.16 Final Verification and Documentation
 

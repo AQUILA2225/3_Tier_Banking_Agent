@@ -844,4 +844,145 @@ concurrency control and runtime verification remain
 pending.
 
 
+## 30. Final Architecture Decisions
+
+| Decision | Selected approach |
+|---|---|
+| Application architecture | Three-tier architecture |
+| LLM provider | Gemini |
+| Agent framework | LangChain |
+| Tool execution | Sequential and backend-controlled |
+| Conversation persistence | PostgreSQL |
+| Authentication | Existing JWT authentication |
+| Authorization | Existing RBAC permissions |
+| Security validation | Existing audited guardrails |
+| Banking scope | GR004 implementation in Phase 9 |
+| Financial operations | Existing banking services |
+| Financial grounding | Verified backend results |
+| Transaction confirmation | Existing authenticated APIs |
+| Human review | Existing enforcement and Phase 10 workflow |
+| Failure strategy | Fail closed |
+| Dependency management | pip-tools |
+| Deployment | Free-tier compatible |
+
+Django remains excluded from Version 1.
+
+## 31. Existing Component Reuse
+
+Phase 9 must reuse the existing backend components:
+
+- Authentication and authorization dependencies.
+- Banking service and repository layers.
+- Guardrail configuration and schemas.
+- GuardrailService.
+- GuardrailAuditService.
+- Existing agent output and tool argument schemas.
+- Transfer initiation and confirmation services.
+- Fraud detection and execution protection.
+- Human review enforcement.
+- Database session management.
+- Centralized exception handling.
+- Request correlation and logging.
+
+Existing security controls must not be weakened
+to accommodate LLM integration.
+
+## 32. Outstanding Implementation Decisions
+
+The following decisions remain pending:
+
+| Decision | Implementation step |
+|---|---|
+| Gemini model and dependency compatibility | 9.2 |
+| Agent configuration and token budgets | 9.3 |
+| Provider timeout and retry implementation | 9.4 |
+| Banking scope restriction | 9.5 |
+| Conversation database design | 9.8 |
+| Conversation concurrency and retention | 9.8 |
+| Durable operation identity and recovery | 9.11 |
+| Financial response grounding | 9.12 |
+| Agent API contracts | 9.13 |
+| Operational reliability | 9.14 |
+| Security regression testing | 9.15 |
+
+Proposed architecture defaults must be validated
+during their corresponding implementation steps.
+
+## 33. Phase 9 Implementation Roadmap
+
+- [x] 9.1 AI Agent Architecture and Design
+- [ ] 9.2 LLM and LangChain Dependency Setup
+- [ ] 9.3 Agent Configuration and Data Schemas
+- [ ] 9.4 Gemini LLM Client Integration
+- [ ] 9.5 Prompt Engineering and Banking Scope Restriction
+- [ ] 9.6 Banking Tool Development
+- [ ] 9.7 Secure Tool Registry and Execution
+- [ ] 9.8 Conversation Management and Memory
+- [ ] 9.9 LangChain Agent Orchestration
+- [ ] 9.10 Agent Guardrail Integration
+- [ ] 9.11 AI-Assisted Transaction Workflow
+- [ ] 9.12 Agent Response Generation and Financial Grounding
+- [ ] 9.13 Agent REST API Development
+- [ ] 9.14 Agent Observability and Operational Reliability
+- [ ] 9.15 Agent Testing and Security Regression
+- [ ] 9.16 Final Verification and Documentation
+
+## 34. Phase 9 Acceptance Criteria
+
+- Gemini integration is operational.
+- LangChain orchestration is implemented.
+- All six approved banking tools are operational.
+- GR004 banking scope restriction is implemented.
+- Conversation ownership and privacy are enforced.
+- Mandatory guardrail auditing is enforced.
+- Financial responses use verified backend results.
+- Transfer initiation uses idempotency protection.
+- Customer confirmation cannot be bypassed.
+- Human review requirements cannot be bypassed.
+- Agent REST APIs are authenticated and authorized.
+- Provider failures and resource limits are handled.
+- Adversarial security tests pass.
+- Full regression tests pass.
+- Combined statement and branch coverage reaches 97%.
+- Architecture and implementation documentation is complete.
+
+Coverage is an engineering target and does not
+guarantee complete application security.
+
+## 35. Architecture Limitations
+
+- LLM behaviour is probabilistic.
+- Pattern-based guardrails cannot detect every attack.
+- Structured output validation alone cannot guarantee
+  financial accuracy.
+- Provider availability and free-tier limits may change.
+- Conversation sanitization requires runtime verification.
+- Complete human review functionality requires Phase 10.
+- Frontend integration requires Phase 11.
+- The application is a simulated banking system.
+
+## 36. Architecture Completion Report
+
+| Substep | Status |
+|---|---|
+| 9.1.1 Agent responsibilities and architecture | Completed |
+| 9.1.2 Request lifecycle and security boundaries | Completed |
+| 9.1.3 Tool execution and transaction workflow design | Completed |
+| 9.1.4 Conversation memory and failure-handling design | Completed |
+| 9.1.5 Architecture documentation and final review | Completed |
+
+Step 9.1: COMPLETED
+
+The architecture is ready for implementation.
+
+No new production code, dependencies or database
+migrations were introduced during Step 9.1.
+
+The architecture has not yet been runtime-tested.
+
+Next step:
+9.2 LLM and LangChain Dependency Setup
+
+
+
 
