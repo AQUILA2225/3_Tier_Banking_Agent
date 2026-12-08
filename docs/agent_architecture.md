@@ -585,3 +585,263 @@ Runtime implementation, idempotency integration and
 security testing remain pending.
 
 
+## 24. Conversation Memory Architecture
+
+### 24.1 Objectives
+
+- Support multi-turn banking conversations.
+- Maintain bounded conversation context.
+- Prevent cross-customer information access.
+- Protect sensitive conversation information.
+- Preserve reliable message ordering.
+- Support secure conversation recovery.
+
+### 24.2 Memory Strategy
+
+PostgreSQL is the persistent source of conversation history.
+
+LangChain receives bounded and sanitized conversation
+context during agent execution.
+
+Conversation history is untrusted contextual information.
+
+It must not establish authentication, authorization,
+customer confirmation or human review approval.
+
+Current financial information must be retrieved from
+existing authorized banking services.
+
+### 24.3 Proposed Database Entities
+
+Conversations:
+
+- id: UUID primary key.
+- user_id: Foreign key referencing users.
+- status: Conversation lifecycle status.
+- created_at: Timezone-aware timestamp.
+- updated_at: Timezone-aware timestamp.
+
+Conversation messages:
+
+- id: UUID primary key.
+- conversation_id: Foreign key referencing conversations.
+- role: Validated message role.
+- content: Permitted sanitized message content.
+- sequence_number: Deterministic message ordering.
+- request_id: Trusted backend request correlation ID.
+- created_at: Timezone-aware timestamp.
+
+The relationship between users and conversations is
+one-to-many.
+
+The relationship between conversations and messages is
+one-to-many.
+
+Database constraints, indexes and migration details will
+be finalized in Step 9.8.
+
+### 24.4 Context Construction
+
+1. Verify authenticated customer identity.
+2. Verify conversation ownership.
+3. Retrieve bounded conversation history.
+4. Validate stored message roles.
+5. Sanitize historical content.
+6. Enforce message and token budgets.
+7. Construct the model context.
+8. Include the validated current customer message.
+
+System instructions must originate from trusted backend
+configuration rather than stored conversation messages.
+
+Raw tool traces, internal prompts and model reasoning
+must not be persisted as customer conversation history.
+
+### 24.5 Conversation Persistence
+
+Only permitted, validated and sanitized conversation
+content may be persisted.
+
+Rejected prompts and invalid model output must not be
+stored as raw conversation messages.
+
+Sensitive financial results should be excluded from
+persistent memory unless explicitly required and protected.
+
+Conversation persistence must not hold database locks
+during external LLM calls.
+
+Concurrent requests must use a backend-controlled
+coordination mechanism to prevent inconsistent history.
+
+Message ordering and concurrency control will be
+finalized in Step 9.8.
+
+## 25. Conversation and Execution Configuration
+
+| Configuration | Proposed default |
+|---|---|
+| Maximum history messages | 10 |
+| Maximum input length | 2000 characters |
+| Maximum output length | 4000 characters |
+| Maximum tool-call attempts | 5 |
+| Maximum LLM calls per request | 6 |
+| LLM timeout per call | 30 seconds |
+| Overall execution deadline | 90 seconds |
+| Maximum additional LLM retries | 1 |
+| Conversation retention | 30 days |
+
+Existing guardrail limits remain the authoritative
+input, output and tool execution limits.
+
+New configuration defaults must be validated during
+Phase 9 implementation.
+
+The context builder must enforce a total token budget
+in addition to the history message limit.
+
+Retries count toward the total LLM call budget.
+
+Each external call must respect the remaining overall
+execution deadline.
+
+## 26. Conversation Security Policies
+
+- CM01: Enforce conversation ownership.
+- CM02: Authorize conversation retrieval and modification.
+- CM03: Retrieve bounded and authorized history.
+- CM04: Prevent credential persistence.
+- CM05: Exclude raw rejected and invalid content.
+- CM06: Treat historical messages as untrusted data.
+- CM07: Prohibit memory-based financial authorization.
+- CM08: Retrieve current financial data from banking services.
+- CM09: Preserve deterministic message ordering.
+- CM10: Prevent concurrent conversation state corruption.
+- CM11: Enforce retention and deletion policies.
+- CM12: Prevent sensitive conversation logging.
+
+Conversation retention and deletion must not remove
+required financial records, transaction evidence or
+security audit records.
+
+## 27. Agent Failure-Handling Architecture
+
+### 27.1 LLM Provider Failures
+
+Handle:
+
+- Connection failures.
+- Request timeouts.
+- Provider rate limits.
+- Invalid API credentials.
+- Provider service failures.
+- Invalid or unsupported model responses.
+
+Retry only eligible transient failures.
+
+Retries must respect the remaining execution deadline,
+provider retry guidance and backend-controlled limits.
+
+Disable or account for implicit SDK retries.
+
+### 27.2 Tool Execution Failures
+
+Handle:
+
+- Unauthorized tools.
+- Invalid tool arguments.
+- Exhausted execution limits.
+- Banking service failures.
+- Ownership validation failures.
+- Transaction conflicts.
+
+Mandatory security failures terminate unsafe processing.
+
+Financial mutations must not be automatically retried
+without appropriate idempotency protection.
+
+### 27.3 Guardrail and Audit Failures
+
+Mandatory input, tool and output security checks must
+fail closed when validation or auditing fails.
+
+Invalid model output must never be returned directly.
+
+Safe fallback responses must originate from trusted
+backend templates and must not bypass mandatory
+security requirements.
+
+When mandatory auditing is unavailable, return a
+generic backend error rather than an agent response.
+
+### 27.4 Conversation Persistence Failures
+
+Conversation persistence failures must not reverse
+previously committed banking operations.
+
+The backend must preserve committed transaction state
+and recover results from trusted records.
+
+A failed conversation write must not trigger another
+financial mutation.
+
+### 27.5 Financial Operation Recovery
+
+If transfer initiation has already committed:
+
+- Do not initiate the same transfer again.
+- Recover the transaction using stable operation identity.
+- Retrieve current transaction status.
+- Return only verified financial information.
+- Preserve existing confirmation requirements.
+
+If the transaction outcome is uncertain, the backend
+must reconcile the operation before attempting any
+further financial mutation.
+
+Durable operation identity and recovery contracts
+will be finalized in Step 9.11.
+
+## 28. Safe Logging and Observability
+
+Permitted operational metadata includes:
+
+- Trusted request ID.
+- Authorized conversation ID.
+- Approved tool name.
+- Execution duration.
+- LLM call count.
+- Tool-call attempt count.
+- Token usage metadata.
+- Safe error classification.
+- Guardrail decision metadata.
+
+Do not log:
+
+- Raw customer messages.
+- Raw LLM prompts or responses.
+- Raw tool arguments or results.
+- Passwords, PINs or OTPs.
+- Authentication tokens.
+- Gemini API keys.
+- Database credentials.
+- Raw provider exception messages.
+
+Third-party tracing and telemetry must be disabled
+or explicitly configured to prevent sensitive data
+exposure.
+
+## 29. Current Verification Status
+
+Step 9.1.4: COMPLETED
+
+Conversation memory, context management, retention,
+execution limits and failure-handling policies are
+defined at the architecture level.
+
+Database implementation, provider configuration,
+concurrency control and runtime verification remain
+pending.
+
+
+
