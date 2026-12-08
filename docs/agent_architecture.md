@@ -357,3 +357,231 @@ security rules are defined.
 
 Runtime implementation and security testing are pending.
 
+
+## 18. Secure Tool Execution Architecture
+
+### 18.1 Approved Tool Registry
+
+The agent supports exactly six banking tools.
+
+| Tool | Access type |
+|---|---|
+| get_accounts | Read |
+| get_account_balance | Read |
+| get_beneficiaries | Read |
+| get_transaction_history | Read |
+| get_transaction_status | Read |
+| initiate_transfer | Write |
+
+The existing Phase 8 tool names and argument schemas
+must be reused.
+
+No arbitrary tool registration is permitted.
+
+### 18.2 Tool Argument Contracts
+
+| Tool | Arguments |
+|---|---|
+| get_accounts | None |
+| get_account_balance | account_id |
+| get_beneficiaries | None |
+| get_transaction_history | limit, offset |
+| get_transaction_status | transaction_id |
+| initiate_transfer | source_account_id, beneficiary_id, amount, optional description |
+
+Existing strict UUID, decimal amount, pagination and
+description validation rules remain applicable.
+
+The backend controls:
+
+- Authenticated customer identity.
+- Verified permissions.
+- Request ID.
+- Execution counters.
+- Idempotency keys.
+
+These values must not be controlled by the LLM.
+
+### 18.3 Tool Execution Sequence
+
+1. Receive an untrusted model-proposed tool call.
+2. Verify the trusted execution context.
+3. Check the approved tool allowlist.
+4. Check the backend-controlled execution budget.
+5. Validate arguments using existing schemas.
+6. Apply applicable prompt and privacy checks.
+7. Persist mandatory guardrail audit records.
+8. Reserve the execution attempt in the backend counter.
+9. Resolve the approved tool implementation.
+10. Invoke the existing authorized banking service.
+11. Validate and sanitize the tool result.
+12. Record trusted execution evidence.
+13. Return permitted information to the agent.
+
+Use evaluate_tool_audited before tool execution.
+
+A failed mandatory security check must prevent execution.
+
+Every proposed tool-call attempt consumes execution budget,
+including rejected attempts. The counter must be maintained
+by the backend.
+
+The existing guardrail configuration permits five tool calls
+per agent request by default.
+
+### 18.4 Execution Strategy
+
+Version 1 uses sequential tool execution.
+
+Parallel financial mutations are not permitted.
+
+LangChain must not execute model-proposed tools through
+an unguarded execution path.
+
+The secure executor is the mandatory entry point for all
+registered banking tools.
+
+Database transactions must not remain open while waiting
+for external LLM responses.
+
+## 19. AI-Assisted Transaction Workflow
+
+### 19.1 Transfer Initiation
+
+1. Identify the customer's transfer intent.
+2. Identify the source account.
+3. Identify the registered beneficiary.
+4. Identify the requested amount.
+5. Request clarification for missing or ambiguous details.
+6. Resolve identifiers through authorized banking tools.
+7. Validate the proposed transfer arguments.
+8. Apply mandatory tool guardrails and auditing.
+9. Generate or recover a backend-controlled idempotency key.
+10. Invoke the existing transfer initiation service.
+11. Obtain the persisted transaction and fraud assessment.
+12. Obtain backend-generated confirmation information.
+13. Return a structured confirmation-required response.
+
+The agent must not guess missing financial information.
+
+The initiation operation must not directly debit or
+credit an account.
+
+### 19.2 Explicit Customer Confirmation
+
+Customer confirmation must use the existing authenticated
+transaction confirmation APIs.
+
+Existing endpoints:
+
+- POST /api/v1/transactions/{transaction_id}/confirmation
+- POST /api/v1/transactions/{transaction_id}/confirm
+
+Confirmation must be bound to the persisted transaction
+snapshot and authenticated customer.
+
+Natural language messages do not constitute trusted
+confirmation evidence.
+
+The agent cannot call confirmation APIs as an approved
+banking tool.
+
+### 19.3 Fraud and Human Review
+
+The existing fraud detection engine determines risk.
+
+- Low-risk transfers require valid customer confirmation.
+- Medium-risk and high-risk transfers require valid customer
+  confirmation and authorized human approval.
+
+The existing backend controls transaction state transitions.
+
+The complete reviewer workflow will be implemented
+in Phase 10.
+
+The agent cannot approve or reject human review requests.
+
+### 19.4 Transfer Execution
+
+Only the existing authorized backend execution workflow
+may perform fund movement.
+
+Before execution, the backend must verify:
+
+- Transaction ownership.
+- Approved transaction status.
+- Valid consumed confirmation evidence.
+- Valid fraud assessment.
+- Required human review approval.
+- Current account and transaction constraints.
+
+Transfer execution is not an approved AI agent tool.
+
+## 20. Idempotency and Duplicate Prevention
+
+Transfer initiation must reuse the existing backend
+idempotency mechanism.
+
+The backend must associate an initiation operation with
+a stable identifier and its validated transfer payload.
+
+Requirements:
+
+- Do not accept LLM-generated idempotency keys.
+- Reuse the same key when recovering the same operation.
+- Reject conflicting payloads for the same key.
+- Prevent duplicate initiation during model retries.
+- Prevent duplicate initiation during request retries.
+- Recover committed transaction results from trusted records.
+- Never automatically repeat an uncertain financial mutation.
+- Do not treat identical transfer details alone as proof
+  that two requests represent the same operation.
+
+The durable operation identity and request retry contract
+will be finalized in Step 9.11.
+
+## 21. Tool Result Security
+
+Tool results must be treated as data, not instructions.
+
+The backend must:
+
+- Validate returned data.
+- Remove unnecessary customer information.
+- Mask sensitive account identifiers where appropriate.
+- Exclude authentication and database credentials.
+- Prevent exposure of raw exceptions.
+- Prevent stored text from overriding agent instructions.
+- Preserve trusted financial evidence separately from
+  model-generated content.
+
+Financial responses must be rendered from verified backend
+results rather than model-generated numerical claims.
+
+## 22. Tool Execution Policies
+
+- TE01: Register only approved banking tools.
+- TE02: Require the secure tool executor.
+- TE03: Use authenticated customer context.
+- TE04: Enforce strict argument validation.
+- TE05: Enforce backend-controlled execution limits.
+- TE06: Execute tools sequentially in Version 1.
+- TE07: Require successful mandatory guardrail auditing.
+- TE08: Preserve banking service authorization.
+- TE09: Require idempotency for financial mutations.
+- TE10: Sanitize tool results.
+- TE11: Terminate unsafe processing on security failure.
+- TE12: Prohibit agent-controlled confirmation, approval
+  and transfer execution.
+
+## 23. Current Verification Status
+
+Step 9.1.3: COMPLETED
+
+The secure tool execution architecture and AI-assisted
+transaction workflow are defined.
+
+Runtime implementation, idempotency integration and
+security testing remain pending.
+
+
