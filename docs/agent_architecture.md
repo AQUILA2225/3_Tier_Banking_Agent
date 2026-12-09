@@ -984,5 +984,171 @@ Next step:
 9.2 LLM and LangChain Dependency Setup
 
 
+## 37. LLM and LangChain Dependency Setup
+
+### 37.1 Verified Dependency Versions
+
+| Package | Version |
+|---|---|
+| Python | 3.12.6 |
+| FastAPI | 0.165.0 |
+| langchain | 1.5.2 |
+| langchain-core | 1.9.0 |
+| langchain-google-genai | 4.5.4 |
+| langchain-protocol | 0.0.22 |
+| langgraph | 1.2.25 |
+| langgraph-checkpoint | 4.3.2 |
+| langgraph-prebuilt | 1.1.3 |
+| langgraph-sdk | 0.4.14 |
+| langsmith | 0.16.6 |
+| google-genai | 3.8.0 |
+| guardrails-ai | 0.11.0 |
+| guardrails-ai-types | 0.5.0 |
+| pydantic | 2.14.4 |
+| pydantic-core | 2.50.5 |
+| pydantic-settings | 2.16.3 |
+| SQLAlchemy | 2.1.9 |
+| httpx | 0.29.0 |
+| httpx2 | 2.17.1 |
+| tenacity | 9.1.4 |
+
+Production and development dependency lock files
+are maintained using pip-tools.
+
+### 37.2 Final Gemini Configuration
+
+| Configuration | Value |
+|---|---|
+| Provider | Google Gemini |
+| Model | gemini-3.6-flash |
+| Per-call timeout | 60 seconds |
+| Proposed overall deadline | 90 seconds |
+| Proposed maximum additional retries | 1 |
+| Sampling | Model-controlled defaults |
+| API key variable | GOOGLE_API_KEY |
+
+Gemini 3.6 Flash replaces the previously proposed
+Gemini 3.8 Flash based on successful smoke testing.
+
+The previously proposed 30-second per-call timeout
+is replaced by the tested 60-second timeout.
+
+The overall execution deadline remains applicable.
+
+Gemini 3.6 Flash uses fixed sampling defaults.
+The configured temperature parameter is ignored.
+
+Model-specific sampling configuration and production
+retry enforcement will be handled in Step 9.4.
+
+API credentials must remain outside version control.
+
+Only synthetic banking data may be sent to the
+external LLM provider.
+
+### 37.3 Live Smoke Testing
+
+Script:
+backend/scripts/gemini_smoke_test.py
+
+| Test | Result |
+|---|---|
+| Environment configuration | PASSED |
+| Gemini SDK connectivity | PASSED |
+| LangChain integration | PASSED |
+| Structured output | PASSED |
+| Function calling | PASSED |
+
+Total: 5 passed out of 5.
+
+The smoke tests are separate from the automated
+pytest regression suite.
+
+The synthetic tool call was inspected without
+executing any banking operation.
+
+## 38. Dependency Regression Verification
+
+### 38.1 Regression Results
+
+| Metric | Result |
+|---|---|
+| Passed tests | 3095 |
+| Failed tests | 0 |
+| Combined coverage | 97.38% |
+| Total statements | 3924 |
+| Missed statements | 69 |
+| Total branches | 924 |
+| Partial branches | 56 |
+| Warnings | 43 |
+| Execution time | 276.18 seconds |
+| Pytest collection warnings | 0 |
+
+The previous Phase 8 regression baseline contained
+3095 passing tests and 97.38% combined coverage.
+
+The dependency installation introduced no observed
+regressions in the existing test suite.
+
+### 38.2 Critical Security Coverage
+
+| Component | Coverage |
+|---|---|
+| Fraud execution guard | 100.00% |
+| Guardrail service | 100.00% |
+| Guardrail audit service | 100.00% |
+| Input guard | 100.00% |
+| Output guard | 100.00% |
+| Prompt guard | 100.00% |
+| Transaction safety policy | 100.00% |
+| Privacy guard | 99.13% |
+| Tool guard | 97.44% |
+| Transfer confirmation service | 94.37% |
+| Transfer execution service | 93.75% |
+| Transfer workflow | 85.71% |
+
+### 38.3 Known Warnings
+
+- Six Typer and Click deprecation warnings.
+- Thirty-seven Guardrails AI deprecation warnings.
+- No pytest collection warnings.
+
+Existing third-party warnings remain documented.
+
+No dependency changes are required at this stage.
+
+### 38.4 Verification Limitations
+
+- Smoke testing verifies basic provider capabilities.
+- Provider availability and quotas may change.
+- Production agent orchestration is not implemented.
+- GR004 banking scope implementation remains pending.
+- Production retry and deadline enforcement remain pending.
+- Existing regression coverage does not establish
+  security of future agent functionality.
+- Absence of unintended external network calls was
+  not independently verified by the regression report.
+
+## 39. Step 9.2 Completion Report
+
+| Substep | Status |
+|---|---|
+| 9.2.1 Existing dependency and environment verification | Completed |
+| 9.2.2 LangChain and Gemini package compatibility | Completed |
+| 9.2.3 Dependency installation and lock files | Completed |
+| 9.2.4 Gemini API key and model configuration | Completed |
+| 9.2.5 LLM connectivity and smoke testing | Completed |
+| 9.2.6 Regression testing and documentation | Completed |
+
+Step 9.2: COMPLETED
+
+The Gemini and LangChain dependency environment
+is ready for agent implementation.
+
+Next step:
+9.3 Agent Configuration and Data Schemas
+
+
+
 
 
