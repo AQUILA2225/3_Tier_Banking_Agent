@@ -8,6 +8,8 @@ from pydantic import Field, field_validator, SecretStr, model_validator
 from sqlalchemy import URL
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from app.guardrails.config import DEFAULT_GUARDRAIL_CONFIG
+
 # Project root directory
 Base_dir = Path(__file__).resolve().parents[3]
 
@@ -139,6 +141,49 @@ class Settings(BaseSettings):
         le=100000
     )
     
+    # AI agent configuration
+    google_api_key: SecretStr | None = None
+    gemini_model: str = Field(default="gemini-3.6-flash", min_length=1, max_length=100, pattern=r"^gemini-[a-z0-9][a-z0-9.-]*$")
+    gemini_temperature: float = Field(default=0.0, ge=0, le=2, allow_inf_nan=False)
+    gemini_timeout_seconds: int = Field(default=60, ge=1, le=120)
+    gemini_max_retries: int = Field(default=1, ge=0, le=1)
+    agent_deadline_seconds: int = Field(default=90, ge=1, le=180)
+    agent_max_llm_calls: int = Field(default=6, ge=1, le=6)
+    agent_history_limit: int = Field(default=10, ge=1, le=10)
+    agent_retention_days: int = Field(default=30, ge=1, le=30)
+
+    @field_validator("google_api_key")
+    @classmethod
+    def validate_google_api_key(cls, value: SecretStr | None) -> SecretStr | None:
+        if value is None or value.get_secret_value() == "":
+            return None
+        if any(char.isspace() or not char.isprintable() for char in value.get_secret_value()):
+            raise ValueError("Gemini API key must not contain whitespace or control characters.")
+        return value
+
+    @model_validator(mode="after")
+    def validate_agent_deadline(self):
+        if self.gemini_timeout_seconds > self.agent_deadline_seconds:
+            raise ValueError("Gemini timeout cannot exceed the agent deadline.")
+        return self
+
+    @property
+    def agent_max_tool_calls(self) -> int:
+        return DEFAULT_GUARDRAIL_CONFIG.max_tool_calls
+
+    @property
+    def agent_max_input_length(self) -> int:
+        return DEFAULT_GUARDRAIL_CONFIG.max_input_length
+
+    @property
+    def agent_max_output_length(self) -> int:
+        return DEFAULT_GUARDRAIL_CONFIG.max_output_length
+
+    def require_google_api_key(self) -> SecretStr:
+        if self.google_api_key is None:
+            raise ValueError("Gemini API key is not configured.")
+        return self.google_api_key
+
     @property
     def database_url(self) -> URL:
         return URL.create(
