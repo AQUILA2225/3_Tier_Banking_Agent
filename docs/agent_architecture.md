@@ -1148,6 +1148,160 @@ is ready for agent implementation.
 Next step:
 9.3 Agent Configuration and Data Schemas
 
+## 40. Agent Configuration and Environment Settings
+
+Centralized agent configuration is implemented in `backend/app/core/config.py` using Pydantic Settings.
+
+| Configuration | Default |
+|---|---|
+| Gemini model | gemini-3.6-flash |
+| Temperature | 0.0 |
+| Gemini timeout | 60 seconds |
+| Maximum retries | 1 |
+| Agent execution deadline | 90 seconds |
+| Maximum LLM calls | 6 |
+| Maximum tool calls | 5 |
+| Maximum input length | 2,000 characters |
+| Maximum output length | 4,000 characters |
+| Conversation history limit | 10 messages |
+| Conversation retention | 30 days |
+
+The Google API key is represented using SecretStr and is required before initializing the Gemini client.
+
+Input, output and tool-call limits reuse the centralized guardrail configuration.
+
+The selected Gemini model uses fixed sampling defaults. The configured temperature may be ignored by the provider.
+
+Runtime enforcement of execution limits, retry budgets and retention will be implemented in subsequent steps.
+
+## 41. Agent Data Schemas
+
+The following modules establish validated communication contracts for the banking agent.
+
+| Module | Responsibility |
+|---|---|
+| agent_chat.py | Chat request and response validation |
+| agent_conversation.py | Conversation metadata, message history and pagination |
+| agent_tool_result.py | Validated banking tool results |
+| agent_context.py | Trusted execution context and tool permission mapping |
+| agent_error.py | Standardized agent error codes and responses |
+| agent_output.py | Structured LLM output validation |
+| agent_tool.py | Banking tool argument validation |
+
+Existing agent output and tool argument schemas are reused without duplicating their contracts.
+
+### 41.1 Security Decisions
+
+- Reject unknown and unauthorized request fields.
+- Validate non-nil UUID identifiers.
+- Enforce configured message length limits.
+- Normalize response timestamps to UTC.
+- Preserve financial precision using Decimal.
+- Restrict account information to masked account numbers.
+- Exclude unnecessary free-text fields from tool result schemas.
+- Preserve actual banking transaction statuses.
+- Separate trusted execution context from LLM-controlled arguments.
+- Use standardized error codes and fixed public error messages.
+- Validate conversation history ordering and consistency.
+- Apply immutable schema configurations.
+
+### 41.2 Trusted Execution Context
+
+The execution context contains backend-controlled customer, request and conversation identifiers.
+
+All banking tools require AGENT_USE permission together with their respective banking permissions.
+
+Context construction must follow successful authentication, authorization and conversation ownership verification.
+
+The execution context must not be exposed to the LLM.
+
+### 41.3 Tool Result Contract
+
+Tool results distinguish successful tool execution from actual banking transaction completion.
+
+Successful results contain validated tool-specific data. Failed results contain standardized error codes without raw exception details.
+
+Transfer initiation does not authorize or execute a new fund transfer.
+
+Existing confirmation, fraud detection and human review requirements remain authoritative.
+
+## 42. Configuration and Schema Testing
+
+Step 9.3 introduced 249 additional tests.
+
+| Step | Test count |
+|---|---:|
+| 9.3.1 Agent configuration | 28 |
+| 9.3.2 Chat schemas | 41 |
+| 9.3.3 Conversation schemas | 39 |
+| 9.3.4 Tool result schemas | 47 |
+| 9.3.5 Execution context | 33 |
+| 9.3.6 Agent error schemas | 33 |
+| 9.3.7 Cross-component contract tests | 28 |
+| Total | 249 |
+
+Testing covers schema validation, configuration consistency, financial precision, UUID validation, authorization contracts, response classification, pagination, serialization and error response safety.
+
+## 43. Final Regression Verification
+
+Verification date: December 9, 2026.
+
+Environment: Windows, Python 3.12.6.
+
+| Metric | Result |
+|---|---|
+| Dependency verification | Passed |
+| Tests collected | 3,344 |
+| Collection time | 7.37 seconds |
+| Tests passed | 3,344 |
+| Failed tests | 0 |
+| Warnings | 43 |
+| Execution time | 355.28 seconds |
+| Statements | 4,250 |
+| Missed statements | 69 |
+| Branches | 986 |
+| Partial branches | 56 |
+| Combined coverage | 97.57% |
+| Required coverage | 97% |
+| Acceptance status | Passed |
+
+### 43.1 Agent Module Coverage
+
+| Module | Combined coverage |
+|---|---:|
+| core/config.py | 98.59% |
+| agent_chat.py | 100% |
+| agent_conversation.py | 100% |
+| agent_context.py | 100% |
+| agent_error.py | 100% |
+| agent_output.py | 100% |
+| agent_tool.py | 100% |
+| agent_tool_result.py | 100% |
+
+Coverage increased from 97.38% to 97.57%.
+
+The existing 43 dependency deprecation warnings remain unchanged.
+
+### 43.2 Remaining Implementation Requirements
+
+Schema validation does not independently establish authentication, resource ownership, financial grounding or runtime safety.
+
+The following capabilities remain pending:
+
+- Gemini client initialization and runtime timeout enforcement.
+- Banking scope restriction.
+- Secure banking tool execution and result mapping.
+- Persistent conversation management and retention enforcement.
+- LangChain agent orchestration.
+- Audited guardrail integration.
+- AI-assisted transaction workflows.
+- Agent REST API endpoints and error handling integration.
+- Operational monitoring and end-to-end security testing.
+
+Step 9.3 – Agent Configuration and Data Schemas is complete.
+
+Next step: 9.4 – Gemini LLM Client Integration.
+
 
 
 
