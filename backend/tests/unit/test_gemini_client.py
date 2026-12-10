@@ -2,6 +2,7 @@ import asyncio
 from unittest.mock import AsyncMock, Mock, patch
 
 import pytest
+import httpx
 
 from google.genai.errors import ClientError, ServerError
 from langchain_core.messages import (
@@ -801,3 +802,39 @@ def test_external_cancellation_preserved(
         )
 
     runnable.ainvoke.assert_awaited_once()
+
+@pytest.mark.parametrize("status, expected_code", [
+    (429, AgentErrorCode.RATE_LIMIT_EXCEEDED),
+    (503, AgentErrorCode.LLM_UNAVAILABLE),
+])
+@pytest.mark.parametrize("hint", ["30", "invalid"])
+def test_provider_retry_hint_blocks_retry(config, mock_client, messages, status, expected_code, hint):
+    error = make_provider_error(status)
+    error.response = httpx.Response(status, headers={"Retry-After": hint})
+    runnable = mock_client.with_structured_output.return_value
+    runnable.ainvoke.side_effect = error
+    client = GeminiClient(config, client=mock_client)
+    budget = client.create_call_budget()
+    with patch(SLEEP_PATH, new_callable=AsyncMock) as sleep:
+        with pytest.raises(AgentException) as caught:
+            asyncio.run(client.invoke_structured(messages, budget=budget))
+        sleep.assert_not_awaited()
+    assert caught.value.code == expected_code.value
+    assert budget.used_calls == 1
+    runnable.ainvoke.assert_awaited_once()
+
+
+@pytest.mark.parametrize("hint", ["0", "1"])
+def test_short_provider_retry_hint_allows_retry(config, mock_client, messages, output, hint):
+    error = make_provider_error(429)
+    error.response = httpx.Response(429, headers={"Retry-After": hint})
+    runnable = mock_client.with_structured_output.return_value
+    runnable.ainvoke.side_effect = [error, runnable.ainvoke.return_value]
+    client = GeminiClient(config, client=mock_client)
+    budget = client.create_call_budget()
+    with patch(SLEEP_PATH, new_callable=AsyncMock) as sleep:
+        result = asyncio.run(client.invoke_structured(messages, budget=budget))
+        sleep.assert_awaited_once_with(1.0)
+    assert result == output
+    assert budget.used_calls == 2
+    assert runnable.ainvoke.await_count == 2
