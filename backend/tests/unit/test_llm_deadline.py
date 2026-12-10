@@ -8,7 +8,10 @@ from langchain_core.messages import HumanMessage
 
 from app.agents.llm.deadline import ExecutionDeadline
 from app.agents.llm.gemini_client import GeminiClient
-from app.schemas.agent_error import AgentErrorCode, AgentException
+from app.schemas.agent_error import (
+    AgentErrorCode,
+    AgentException,
+)
 from app.schemas.agent_output import (
     AgentMessageCode,
     AgentOutput,
@@ -19,11 +22,15 @@ from app.schemas.agent_output import (
 pytestmark = pytest.mark.unit
 
 CLOCK_PATH = "app.agents.llm.deadline.monotonic"
+SLEEP_PATH = "app.agents.llm.retry_policy.asyncio.sleep"
 
 
 @pytest.fixture
 def clock():
-    with patch(CLOCK_PATH, return_value=100.0) as mocked:
+    with patch(
+        CLOCK_PATH,
+        return_value=100.0,
+    ) as mocked:
         yield mocked
 
 
@@ -33,6 +40,8 @@ def config():
 
     settings.agent_deadline_seconds = 90
     settings.gemini_timeout_seconds = 60
+    settings.gemini_max_retries = 1
+    settings.agent_max_llm_calls = 6
 
     return settings
 
@@ -40,7 +49,6 @@ def config():
 @pytest.fixture
 def provider():
     client = Mock()
-
     runnable = Mock()
 
     runnable.ainvoke = AsyncMock(
@@ -190,10 +198,7 @@ def test_create_deadline_from_settings(
     config,
     provider,
 ):
-    client = GeminiClient(
-        config,
-        client=provider,
-    )
+    client = GeminiClient(config, client=provider)
 
     deadline = client.create_deadline()
 
@@ -206,12 +211,10 @@ def test_expired_deadline_prevents_provider_call(
     provider,
     messages,
 ):
-    client = GeminiClient(
-        config,
-        client=provider,
-    )
+    client = GeminiClient(config, client=provider)
 
     deadline = client.create_deadline()
+    budget = client.create_call_budget()
 
     clock.return_value = 190.0
 
@@ -220,10 +223,12 @@ def test_expired_deadline_prevents_provider_call(
             client.invoke_structured(
                 messages,
                 deadline=deadline,
+                budget=budget,
             )
         )
 
     assert error.value.code == AgentErrorCode.TIMEOUT.value
+    assert budget.used_calls == 0
 
     provider.with_structured_output.assert_not_called()
 
@@ -233,10 +238,7 @@ def test_invalid_deadline_type(
     provider,
     messages,
 ):
-    client = GeminiClient(
-        config,
-        client=provider,
-    )
+    client = GeminiClient(config, client=provider)
 
     with pytest.raises(AgentException) as error:
         asyncio.run(
@@ -260,17 +262,16 @@ def test_shared_deadline_across_invocations(
     provider,
     messages,
 ):
-    client = GeminiClient(
-        config,
-        client=provider,
-    )
+    client = GeminiClient(config, client=provider)
 
     deadline = client.create_deadline()
+    budget = client.create_call_budget()
 
     async def scenario():
         await client.invoke_structured(
             messages,
             deadline=deadline,
+            budget=budget,
         )
 
         clock.return_value = 170.0
@@ -280,6 +281,7 @@ def test_shared_deadline_across_invocations(
         await client.invoke_structured(
             messages,
             deadline=deadline,
+            budget=budget,
         )
 
         clock.return_value = 190.0
@@ -288,6 +290,7 @@ def test_shared_deadline_across_invocations(
             await client.invoke_structured(
                 messages,
                 deadline=deadline,
+                budget=budget,
             )
 
         assert (
@@ -300,6 +303,7 @@ def test_shared_deadline_across_invocations(
     runnable = provider.with_structured_output.return_value
 
     assert runnable.ainvoke.await_count == 2
+    assert budget.used_calls == 2
 
 
 def test_timeout_error_is_sanitized(
@@ -313,14 +317,15 @@ def test_timeout_error_is_sanitized(
         "synthetic-sensitive-provider-error"
     )
 
-    client = GeminiClient(
-        config,
-        client=provider,
-    )
+    client = GeminiClient(config, client=provider)
+    budget = client.create_call_budget()
 
     with pytest.raises(AgentException) as error:
         asyncio.run(
-            client.invoke_structured(messages)
+            client.invoke_structured(
+                messages,
+                budget=budget,
+            )
         )
 
     assert error.value.code == AgentErrorCode.TIMEOUT.value
@@ -330,6 +335,8 @@ def test_timeout_error_is_sanitized(
         "synthetic-sensitive-provider-error"
         not in str(error.value)
     )
+
+    assert budget.used_calls == 1
 
     runnable.ainvoke.assert_awaited_once()
 
@@ -355,18 +362,22 @@ def test_actual_async_timeout(
 
     runnable.ainvoke.side_effect = slow_response
 
-    client = GeminiClient(
-        config,
-        client=provider,
-    )
+    client = GeminiClient(config, client=provider)
+    budget = client.create_call_budget()
 
     with pytest.raises(AgentException) as error:
         asyncio.run(
-            client.invoke_structured(messages)
+            client.invoke_structured(
+                messages,
+                budget=budget,
+            )
         )
 
     assert error.value.code == AgentErrorCode.TIMEOUT.value
     assert cancelled is True
+    assert budget.used_calls == 1
+
+    runnable.ainvoke.assert_awaited_once()
 
 
 def test_expiration_after_provider_response(
@@ -386,10 +397,7 @@ def test_expiration_after_provider_response(
 
     runnable.ainvoke.side_effect = late_response
 
-    client = GeminiClient(
-        config,
-        client=provider,
-    )
+    client = GeminiClient(config, client=provider)
 
     deadline = client.create_deadline()
 
@@ -413,12 +421,166 @@ def test_external_cancellation_preserved(
 
     runnable.ainvoke.side_effect = asyncio.CancelledError()
 
-    client = GeminiClient(
-        config,
-        client=provider,
-    )
+    client = GeminiClient(config, client=provider)
 
     with pytest.raises(asyncio.CancelledError):
         asyncio.run(
             client.invoke_structured(messages)
         )
+
+    runnable.ainvoke.assert_awaited_once()
+
+
+# Deadline and retry integration tests
+
+
+def test_insufficient_deadline_prevents_retry(
+    clock,
+    config,
+    provider,
+    messages,
+):
+    client = GeminiClient(config, client=provider)
+
+    deadline = client.create_deadline()
+    budget = client.create_call_budget()
+
+    runnable = provider.with_structured_output.return_value
+
+    async def failing_response(*args, **kwargs):
+        clock.return_value = 189.5
+
+        raise ConnectionError("temporary failure")
+
+    runnable.ainvoke.side_effect = failing_response
+
+    with patch(
+        SLEEP_PATH,
+        new_callable=AsyncMock,
+    ) as sleep:
+
+        with pytest.raises(AgentException) as error:
+            asyncio.run(
+                client.invoke_structured(
+                    messages,
+                    deadline=deadline,
+                    budget=budget,
+                )
+            )
+
+        sleep.assert_not_awaited()
+
+    assert error.value.code == AgentErrorCode.TIMEOUT.value
+    assert budget.used_calls == 1
+
+    runnable.ainvoke.assert_awaited_once()
+
+
+def test_deadline_expires_during_retry_delay(
+    clock,
+    config,
+    provider,
+    messages,
+):
+    client = GeminiClient(config, client=provider)
+
+    deadline = client.create_deadline()
+    budget = client.create_call_budget()
+
+    runnable = provider.with_structured_output.return_value
+
+    runnable.ainvoke.side_effect = ConnectionError(
+        "temporary failure"
+    )
+
+    async def expire_deadline(seconds):
+        clock.return_value = 190.0
+
+    with patch(
+        SLEEP_PATH,
+        side_effect=expire_deadline,
+    ) as sleep:
+
+        with pytest.raises(AgentException) as error:
+            asyncio.run(
+                client.invoke_structured(
+                    messages,
+                    deadline=deadline,
+                    budget=budget,
+                )
+            )
+
+        sleep.assert_awaited_once_with(1.0)
+
+    assert error.value.code == AgentErrorCode.TIMEOUT.value
+    assert budget.used_calls == 1
+
+    runnable.ainvoke.assert_awaited_once()
+
+
+def test_retry_uses_remaining_deadline(
+    clock,
+    config,
+    provider,
+    messages,
+):
+    client = GeminiClient(config, client=provider)
+
+    deadline = client.create_deadline()
+    budget = client.create_call_budget()
+
+    runnable = provider.with_structured_output.return_value
+
+    successful_result = runnable.ainvoke.return_value
+
+    async def first_attempt(*args, **kwargs):
+        clock.return_value = 170.0
+
+        raise ConnectionError("temporary failure")
+
+    async def second_attempt(*args, **kwargs):
+        return successful_result
+
+    attempts = iter([
+        first_attempt,
+        second_attempt,
+    ])
+
+    async def invoke_attempt(*args, **kwargs):
+        attempt = next(attempts)
+
+        return await attempt(*args, **kwargs)
+
+    runnable.ainvoke.side_effect = invoke_attempt
+
+    async def advance_clock(seconds):
+        clock.return_value += seconds
+
+    with (
+        patch(
+            SLEEP_PATH,
+            side_effect=advance_clock,
+        ),
+        patch(
+            "app.agents.llm.gemini_client.asyncio.timeout",
+            wraps=asyncio.timeout,
+        ) as timeout,
+    ):
+        result = asyncio.run(
+            client.invoke_structured(
+                messages,
+                deadline=deadline,
+                budget=budget,
+            )
+        )
+
+    assert isinstance(result, AgentOutput)
+
+    timeout_values = [
+        call.args[0]
+        for call in timeout.call_args_list
+    ]
+
+    assert timeout_values == [60, 19]
+    assert budget.used_calls == 2
+    assert runnable.ainvoke.await_count == 2
