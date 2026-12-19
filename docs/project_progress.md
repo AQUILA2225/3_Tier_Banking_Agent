@@ -960,7 +960,28 @@ Centralized agent settings, validated chat contracts, conversation schemas, bank
 - Phase 9 progress after closing Step 9.5: 5/16 steps (31.25% by step count).
 - Next: Step 9.6 Banking Tool Development.
 
-- [ ] 9.6 Banking Tool Development
+- [x] 9.6 Banking Tool Development
+  - [x] 9.6.1 Banking Tool Architecture and Contract Verification
+  - [x] 9.6.2 Get Accounts Tool
+  - [x] 9.6.3 Get Account Balance Tool
+  - [x] 9.6.4 Get Beneficiaries Tool
+  - [x] 9.6.5 Get Transaction History Tool
+  - [x] 9.6.6 Get Transaction Status Tool
+  - [x] 9.6.7 Initiate Transfer Tool
+  - [x] 9.6.8 Security Testing, Regression and Documentation
+
+### Step 9.6 Verification Summary
+
+- Steps 9.6.1–9.6.7 confirmed by user, including local tests and commits; exact counts and coverage not recorded.
+- Reviewed all six handler source files. Added explicit forged-extra rejection for accounts, beneficiaries and history; accounts now checks collection and item types.
+- Prepared 12 adversarial cases and six database integration tests covering ownership, masking, pagination, active beneficiaries, transfer replay, conflicting payload, fraud assessment, confirmation and unchanged balances.
+- User confirmed all 29 implementation verification checklist items, including local runtime tests, adversarial and integration tests, full regression, coverage >=97%, dependency verification and staged changes. Exact measured counts, coverage and duration were not supplied.
+- Final architecture and progress documentation prepared. Final documentation commit remains pending local confirmation.
+- Step 9.6 implementation and testing: 8/8 substeps complete. Next: 9.7 Secure Tool Registry and Execution.
+- Phase 9: five major steps explicitly closed (9.1–9.4 and 9.6); 9.5.8 historical closure remains unconfirmed. Six of sixteen steps (37.5%) if 9.5.8 is subsequently confirmed. Overall: eight of thirteen phases complete (61.54% by phase count, not effort).
+- Secure audited executor and attempt budgets remain Step 9.7; durable operation identity and recovery remain Step 9.11. No direct model access to handlers is permitted.
+- Step 9.5.8 final verification was not independently confirmed in available records; retain its pending status rather than invent results.
+
 - [ ] 9.7 Secure Tool Registry and Execution
 - [ ] 9.8 Conversation Management and Memory
 - [ ] 9.9 LangChain Agent Orchestration

@@ -29,7 +29,7 @@ def get_beneficiaries(*, context: AgentExecutionContext,
     try:
         if context.allows_tool(AgentToolName.GET_BENEFICIARIES) is not True:
             return failure(ToolErrorCode.ACCESS_DENIED)
-        if type(arguments) is not GetBeneficiariesArguments or vars(arguments):
+        if type(arguments) is not GetBeneficiariesArguments or vars(arguments) or arguments.model_extra:
             return failure(ToolErrorCode.INVALID_ARGUMENTS)
         GetBeneficiariesArguments.model_validate(arguments)
         response = service.list_beneficiaries(user_id=context.user_id)

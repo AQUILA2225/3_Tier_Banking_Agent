@@ -1,7 +1,7 @@
 """Read-only account retrieval through the existing banking service."""
 from uuid import UUID
 
-from app.schemas.account import AccountListResponse
+from app.schemas.account import AccountListResponse, AccountResponse
 from app.schemas.agent_context import AgentExecutionContext
 from app.schemas.agent_error import AgentErrorCode, AgentException
 from app.schemas.agent_tool import AgentToolName, GetAccountsArguments
@@ -9,7 +9,6 @@ from app.schemas.agent_tool_result import (
     AccountSummary, AccountsSuccess, GetAccountsResult, ToolErrorCode, ToolFailure,
 )
 from app.services.account_service import AccountService
-
 
 def get_accounts(*, context: AgentExecutionContext, arguments: GetAccountsArguments,
                 service: AccountService) -> AccountsSuccess | ToolFailure:
@@ -27,7 +26,7 @@ def get_accounts(*, context: AgentExecutionContext, arguments: GetAccountsArgume
     try:
         if context.allows_tool(AgentToolName.GET_ACCOUNTS) is not True:
             return failure(ToolErrorCode.ACCESS_DENIED)
-        if type(arguments) is not GetAccountsArguments or vars(arguments):
+        if type(arguments) is not GetAccountsArguments or vars(arguments) or arguments.model_extra:
             return failure(ToolErrorCode.INVALID_ARGUMENTS)
         GetAccountsArguments.model_validate(arguments)
     except Exception:
@@ -35,10 +34,12 @@ def get_accounts(*, context: AgentExecutionContext, arguments: GetAccountsArgume
 
     try:
         response = service.list_accounts(user_id=context.user_id)
-        if type(response) is not AccountListResponse or len(response.accounts) > 100:
+        if type(response) is not AccountListResponse or type(response.accounts) is not tuple or len(response.accounts) > 100:
             return failure(ToolErrorCode.INTERNAL_ERROR)
         summaries = []
         for account in response.accounts:
+            if type(account) is not AccountResponse:
+                return failure(ToolErrorCode.INTERNAL_ERROR)
             number = account.account_number
             # Never expose the entire number, including unusually short numbers.
             if type(number) is not str or not number.isascii() or not number.isdigit() or not 5 <= len(number) <= 20:

@@ -33,7 +33,8 @@ def get_transaction_history(*, context: AgentExecutionContext,
         if context.allows_tool(AgentToolName.GET_TRANSACTION_HISTORY) is not True:
             return failure(ToolErrorCode.ACCESS_DENIED)
         if (type(arguments) is not GetTransactionHistoryArguments
-                or set(vars(arguments)) != {'limit', 'offset'}):
+                or set(vars(arguments)) != {'limit', 'offset'}
+                or arguments.model_extra):
             return failure(ToolErrorCode.INVALID_ARGUMENTS)
         try:
             page = GetTransactionHistoryArguments.model_validate(dict(vars(arguments)))

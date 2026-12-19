@@ -1379,4 +1379,43 @@ Implementation and technical verification: COMPLETED. Documentation prepared; fi
 
 Phase 9 completed implementation steps: 4/16 (25% by step count). Overall completed phases: 8/13 (61.54% by phase count, not effort).
 
-Next step: 9.5 - Prompt Engineering and Banking Scope Restriction (GR004). Secure tool execution, conversation persistence, orchestration, audited integration and financial grounding remain pending.
+## 47. Prompt Security Implementation (Step 9.5)
+
+The centralized system prompt, deterministic banking scope classifier and GR004 scope guard restrict the agent to approved banking capabilities. GR004 follows GR001–GR003. Unsupported or mixed requests are blocked; ambiguous requests require clarification. Mandatory audit failure blocks processing. The prompt builder validates history roles, ordering and typed tool results, separating trusted instructions from untrusted data. History is bounded to ten messages, with an injected 8,192-token budget and 32,768 UTF-8 content-byte limit. Provider-specific token counting and trusted conversation retrieval remain integration requirements.
+
+Recorded verification: 3,900 regression tests passed at 9.5.5; 3,950 passed at 9.5.6. Adversarial hardening was subsequently implemented. Final 9.5.8 regression statistics and documentation commit are not explicitly confirmed in the available record; this historical closure item remains open.
+
+## 48. Banking Tool Implementation (Step 9.6)
+
+All six internal handlers are implemented under `backend/app/agents/tools/`. They use the trusted AgentExecutionContext, approved argument and result schemas, and existing banking services. These handlers are not public APIs or direct Gemini tools. The authenticated caller must establish context and perform mandatory audited validation before dispatch.
+
+| Tool | Existing service | Required permission (in addition to AGENT_USE) |
+|---|---|---|
+| get_accounts | AccountService.list_accounts | ACCOUNT_READ |
+| get_account_balance | AccountService.get_balance | ACCOUNT_READ |
+| get_beneficiaries | BeneficiaryService.list_beneficiaries | BENEFICIARY_READ |
+| get_transaction_history | TransactionHistoryService.list_transactions | TRANSACTION_READ |
+| get_transaction_status | TransactionHistoryService.get_transaction | TRANSACTION_READ |
+| initiate_transfer | TransferService.initiate_transfer | TRANSFER_INITIATE |
+
+Account numbers are masked; unnecessary descriptions, nicknames and timestamps are excluded from model-facing results. Transaction amounts retain Decimal precision. History is scoped to customer-initiated transactions, with limit 1–100 and offset 0–10,000. Result contracts validate uniqueness and pagination consistency. Service errors are mapped to standardized safe failure codes; raw exception text is excluded.
+
+### 48.1 Transfer initiation boundary
+
+The transfer handler requires a separate backend-supplied UUID idempotency key. It validates the transfer payload and invokes the existing transfer service once. The service owns transaction creation, fraud assessment, review routing, confirmation issuance and transactional auditing. The handler validates the returned transaction against the request and exposes only the approved summary. It cannot confirm, approve or execute fund movement. A failure after invocation is not proof of rollback; uncertain mutations must not be retried automatically. Durable operation identity, intent binding and recovery across requests remain Step 9.11 requirements.
+
+### 48.2 Security hardening and verification
+
+Step 9.6.8 hardened forged-extra metadata rejection in get_accounts, get_beneficiaries and get_transaction_history, and added account collection and item type checks. The adversarial test suite contains 12 parameterized cases. Six database integration tests cover account isolation and masking, balance ownership, active beneficiary filtering, history pagination, transaction status ownership, and transfer replay/conflict handling with persisted fraud assessment and confirmation and unchanged balances.
+
+The user confirmed all 29 verification checklist items, including adversarial tests, database integration tests, all six tool unit suites, contract tests, full regression, coverage target of at least 97%, dependency verification and staged changes. Exact final measured counts, coverage and runtime were not supplied. These results are user-confirmed, not independently executed in the documentation environment.
+
+## 49. Step 9.6 Closure and Next Implementation Boundary
+
+Implementation and technical verification: complete (8/8 substeps). Final documentation prepared; final Git commit pending local confirmation. No new dependencies or migrations were introduced by the banking handlers.
+
+The secure registry and mandatory audited executor (9.7) must be implemented before model-driven dispatch. It must enforce the six-tool allowlist, trusted context, strict argument validation, successful audit persistence, sequential execution, backend attempt budget including rejected calls, safe result mapping and trusted execution evidence. No database transaction may remain open during external LLM calls. Financial mutation retries must remain prohibited without trusted recovery.
+
+Conversation persistence (9.8), orchestration (9.9), full guardrail integration (9.10), durable transfer workflow (9.11), financial grounding (9.12), REST APIs (9.13), operational reliability (9.14), end-to-end security testing (9.15) and final verification (9.16) remain pending. Phase 10 implements the complete reviewer workflow. No later requirement is waived by Step 9.6 closure.
+
+Next: Step 9.7 – Secure Tool Registry and Execution, after local documentation commit confirmation.
