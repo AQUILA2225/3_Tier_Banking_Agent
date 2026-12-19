@@ -1,7 +1,7 @@
-"""Dispatch audited banking read calls using a short-lived clean session.
+"""Dispatch audited banking calls using a short-lived clean session.
 
-Internal backend component only. Financial mutation dispatch remains
-disabled until Step 9.7.8. Detailed result validation and execution evidence
+Internal backend component only. Transfer initiation requires a one-shot
+trusted operation binding. Detailed result validation and execution evidence
 are separate upcoming steps. Never send a pending result directly to the LLM.
 """
 import logging
@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 from app.agents.tools.audited_tool_validation import (
     AuditedToolCall, AuditedToolValidator,
 )
+from app.agents.tools.financial_mutation_guard import TrustedTransferOperation
 from app.agents.tools.tool_call_validation import ValidatedToolCall
 from app.agents.tools.tool_registry import (
     ToolAccess, get_tool_definition,
@@ -43,6 +44,7 @@ class DispatchedToolCall:
 
     admitted_call: AuditedToolCall = field(repr=False)
     result: ToolSuccess | ToolFailure = field(repr=False)
+    mutation_operation: TrustedTransferOperation | None = field(default=None, repr=False)
 
 
 def _require_clean_session(db: object) -> None:
@@ -66,12 +68,18 @@ class BankingServiceDispatcher:
     is closed before yielding. No session or service is exposed in the result.
     """
 
-    __slots__ = ("_validator",)
+    __slots__ = ("_validator", "_mutation_operation")
 
-    def __init__(self, *, validator: AuditedToolValidator) -> None:
+    def __init__(
+        self, *, validator: AuditedToolValidator,
+        mutation_operation: TrustedTransferOperation | None = None,
+    ) -> None:
         if type(validator) is not AuditedToolValidator:
             raise AgentException(AgentErrorCode.GUARDRAIL_UNAVAILABLE)
+        if mutation_operation is not None and type(mutation_operation) is not TrustedTransferOperation:
+            raise AgentException(AgentErrorCode.ACCESS_DENIED)
         self._validator = validator
+        self._mutation_operation = mutation_operation
 
     @contextmanager
     def dispatch(
@@ -81,7 +89,7 @@ class BankingServiceDispatcher:
         tool_name: object,
         arguments_json: object,
     ) -> Iterator[DispatchedToolCall]:
-        """Admit, audit, then dispatch exactly one registered read handler.
+        """Admit, audit, then dispatch exactly one registered handler.
 
         Accepts only the original proposal and trusted context. No caller
         supplied service, session, callable, prevalidated arguments or
@@ -92,6 +100,7 @@ class BankingServiceDispatcher:
         ) as admitted:
             user_id, request_id = context.user_id, context.request_id
             handler_started = False
+            operation = None
             try:
                 if (
                     type(admitted) is not AuditedToolCall
@@ -109,13 +118,21 @@ class BankingServiceDispatcher:
                 ):
                     raise AgentException(AgentErrorCode.GUARDRAIL_UNAVAILABLE)
 
-                # Independent deny-by-default mutation gate. Transfer is not
-                # dispatched even if its guardrail evaluation was allowed.
-                if (
-                    validated.tool_name not in _READ_TOOLS
-                    or definition.access is not ToolAccess.READ
-                    or definition.requires_idempotency_key
-                ):
+                # Only the five reads and initiation-only mutation are
+                # accepted. Never let arbitrary registry metadata enable writes.
+                if validated.tool_name in _READ_TOOLS:
+                    if definition.access is not ToolAccess.READ or definition.requires_idempotency_key:
+                        raise AgentException(AgentErrorCode.ACCESS_DENIED)
+                elif validated.tool_name is AgentToolName.INITIATE_TRANSFER:
+                    if (
+                        definition.access is not ToolAccess.WRITE
+                        or not definition.requires_idempotency_key
+                        or self._mutation_operation is None
+                    ):
+                        raise AgentException(AgentErrorCode.ACCESS_DENIED)
+                    operation = self._mutation_operation
+                    operation.validate(context=context, arguments=validated.arguments)
+                else:
                     raise AgentException(AgentErrorCode.ACCESS_DENIED)
 
                 self._validator.ensure_deadline()
@@ -129,12 +146,26 @@ class BankingServiceDispatcher:
                     _require_clean_session(db)
                     self._validator.ensure_deadline()
 
-                    handler_started = True
-                    result = definition.handler(
-                        context=context,
-                        arguments=validated.arguments,
-                        service=service,
-                    )
+                    if operation is None:
+                        handler_started = True
+                        result = definition.handler(
+                            context=context,
+                            arguments=validated.arguments,
+                            service=service,
+                        )
+                    else:
+                        # Mark conservatively before invocation. Do not reset
+                        # after failure, cleanup errors or downstream failures.
+                        key = operation.begin_dispatch(
+                            context=context, arguments=validated.arguments,
+                        )
+                        handler_started = True
+                        result = definition.handler(
+                            context=context,
+                            arguments=validated.arguments,
+                            service=service,
+                            idempotency_key=key,
+                        )
 
                     # Service transaction ownership must have completed.
                     # Closing the session rolls back any leftover transaction.
@@ -145,6 +176,12 @@ class BankingServiceDispatcher:
                     # validation, name/request binding and evidence follow.
                     if type(result) not in (definition.success_model, ToolFailure):
                         raise AgentException(AgentErrorCode.INTERNAL_ERROR)
+
+                # A late deadline cannot undo a committed mutation.
+                # Preserve the operation's reconciliation requirement even
+                # when this check prevents release of the provisional result.
+                if operation is not None:
+                    self._validator.ensure_deadline()
 
             except AgentException as error:
                 if not handler_started:
@@ -164,4 +201,6 @@ class BankingServiceDispatcher:
 
             # The banking session has closed; the audited attempt is still
             # active. Do not catch or relabel downstream result/evidence errors.
-            yield DispatchedToolCall(admitted_call=admitted, result=result)
+            yield DispatchedToolCall(
+                admitted_call=admitted, result=result, mutation_operation=operation,
+            )
