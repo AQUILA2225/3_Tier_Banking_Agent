@@ -911,9 +911,9 @@ during their corresponding implementation steps.
 ## 33. Phase 9 Implementation Roadmap
 
 - [x] 9.1 AI Agent Architecture and Design
-- [ ] 9.2 LLM and LangChain Dependency Setup
-- [ ] 9.3 Agent Configuration and Data Schemas
-- [ ] 9.4 Gemini LLM Client Integration
+- [x] 9.2 LLM and LangChain Dependency Setup
+- [x] 9.3 Agent Configuration and Data Schemas
+- [x] 9.4 Gemini LLM Client Integration
 - [ ] 9.5 Prompt Engineering and Banking Scope Restriction
 - [ ] 9.6 Banking Tool Development
 - [ ] 9.7 Secure Tool Registry and Execution
@@ -1302,7 +1302,81 @@ Step 9.3 – Agent Configuration and Data Schemas is complete.
 
 Next step: 9.4 – Gemini LLM Client Integration.
 
+## 44. Gemini LLM Client Integration
 
+- [x] 9.4.1 Gemini Client Architecture and Design
+- [x] 9.4.2 Gemini Client Factory and Initialization
+- [x] 9.4.3 LLM Invocation and Structured Response Handling
+- [x] 9.4.4 Timeout and Execution Deadline Management
+- [x] 9.4.5 Retry and Rate Limit Handling
+- [x] 9.4.6 Provider Error Classification and Safe Exception Mapping
+- [x] 9.4.7 Gemini Client Testing and Live Verification
+- [x] 9.4.8 Regression Testing and Documentation
 
+### 44.1 Implementation
 
+The asynchronous Gemini client uses LangChain ChatGoogleGenerativeAI with lazy initialization, validated settings and structured AgentOutput responses. The configured model is gemini-3.6-flash. Provider credentials are required only when creating the client. Provider errors are mapped to safe agent exceptions without returning raw provider messages.
 
+| Module | Responsibility |
+|---|---|
+| factory.py | Provider initialization and explicit SDK retry configuration |
+| gemini_client.py | Asynchronous invocation and structured response validation |
+| deadline.py | Monotonic execution deadline and remaining timeout |
+| retry_policy.py | Bounded retry and shared LLM call budget |
+| error_mapper.py | Provider error classification and safe exception mapping |
+
+### 44.2 Execution and retry controls
+
+- Default provider timeout: 60 seconds; overall deadline: 90 seconds. The earlier proposed 30-second timeout is superseded.
+- Maximum six LLM attempts per request, including retries, when the same budget is shared across invocations.
+- Maximum one additional retry per invocation, with a fixed one-second delay.
+- Explicit provider retry configuration uses max_retries=0; installed SDK source was inspected to verify single-attempt behavior.
+- Eligible transient failures include HTTP 429, 500, 502, 503 and 504 and recognized network failures. Permanent failures and invalid structured responses are not retried.
+- Retry-After accepts supported numeric and HTTP-date hints within the fixed delay; longer or malformed hints suppress retries. Missing hints use the default delay. Provider JSON RetryInfo is not implemented.
+- Each invocation is bounded by the remaining deadline. Local cancellation does not guarantee that remote processing stops.
+- No banking tools are executed by this client. Structured output validation does not establish financial accuracy or authorization.
+
+### 44.3 Telemetry protection
+
+Application package initialization and test bootstrap set OTEL_SDK_DISABLED=true, LANGSMITH_TRACING=false and LANGCHAIN_TRACING_V2=false before relevant dependency imports. Conflicting inherited settings are overridden for Version 1. Existing application logging and database auditing are preserved.
+
+An initial full regression passed 3,652 tests but reported a failed external span export and closed-stream logging error. With diagnostic environment settings, 271 targeted tests passed without those errors. Three configuration tests were added and the user confirmed the subsequent targeted regression passed. The final full regression showed no telemetry export or closed-stream logging errors. This does not prove all third-party telemetry is disabled, particularly instrumentation initialized before application import. Deployment initialization and outbound data controls remain subject to later verification.
+
+## 45. Gemini Client Verification
+
+The standalone live verification passed nine checks using synthetic input. The final full regression was executed on Windows with Python 3.12.6.
+
+| Metric | Result |
+|---|---:|
+| Previous baseline | 3,344 |
+| Tests passed | 3,655 |
+| Additional tests | 311 |
+| Failed tests | 0 |
+| Warnings | 43 |
+| Execution time (seconds) | 286.58 |
+| Statements | 4,498 |
+| Missed statements | 72 |
+| Branches | 1,076 |
+| Partial branches | 59 |
+| Combined coverage | 97.61% |
+| Required coverage | 97% |
+
+Dependency check: no broken requirements found.
+
+| LLM module | Combined coverage |
+|---|---:|
+| deadline.py | 100% |
+| error_mapper.py | 95.20% |
+| factory.py | 100% |
+| gemini_client.py | 100% |
+| retry_policy.py | 100% |
+
+The error mapper retains three uncovered statements (63, 74, 82) and three partial branches. Dependency deprecation warnings remain. Coverage is not a guarantee of security.
+
+## 46. Step 9.4 Completion
+
+Implementation and technical verification: COMPLETED. Documentation prepared; final Git commit pending local confirmation.
+
+Phase 9 completed implementation steps: 4/16 (25% by step count). Overall completed phases: 8/13 (61.54% by phase count, not effort).
+
+Next step: 9.5 - Prompt Engineering and Banking Scope Restriction (GR004). Secure tool execution, conversation persistence, orchestration, audited integration and financial grounding remain pending.

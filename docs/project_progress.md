@@ -870,7 +870,7 @@ Next Phase: Phase 9 - AI Agent Development and LLM Integration
 
 Status: IN PROGRESS
 
-- [ ] 9.1 AI Agent Architecture and Design
+- [x] 9.1 AI Agent Architecture and Design
   - [x] 9.1.1 Agent responsibilities and architecture
   - [X] 9.1.2 Request lifecycle and security boundaries
   - [X] 9.1.3 Tool execution and transaction workflow design
@@ -905,7 +905,33 @@ Implementation summary
 
 Centralized agent settings, validated chat contracts, conversation schemas, banking tool result schemas, trusted execution context and standardized agent error responses have been implemented.
 
-- [ ] 9.4 Gemini LLM Client Integration
+- [x] 9.4 Gemini LLM Client Integration
+  - [x] 9.4.1 Gemini Client Architecture and Design
+  - [x] 9.4.2 Gemini Client Factory and Initialization
+  - [x] 9.4.3 LLM Invocation and Structured Response Handling
+  - [x] 9.4.4 Timeout and Execution Deadline Management
+  - [x] 9.4.5 Retry and Rate Limit Handling
+  - [x] 9.4.6 Provider Error Classification and Safe Exception Mapping
+  - [x] 9.4.7 Gemini Client Testing and Live Verification
+  - [x] 9.4.8 Regression Testing and Documentation
+
+### Step 9.4 Verification Summary
+
+- Implementation and technical verification: COMPLETED (8/8 substeps).
+- Gemini model: gemini-3.6-flash.
+- Asynchronous structured invocation, bounded deadlines, retry policy, call budget and safe provider error mapping implemented.
+- Retry-After handling and early telemetry configuration implemented.
+- Live verification: 9/9 passed.
+- Final regression: 3,655 passed; 0 failures; 43 warnings; 286.58 seconds.
+- New tests since Step 9.3: 311.
+- Combined coverage: 97.61% (target 97%).
+- Dependency check: no broken requirements found.
+- No telemetry export or closed-file logging errors observed in final report.
+- Remaining limitations: dependency deprecation warnings, uncovered error mapper paths and deployment telemetry verification.
+- Documentation prepared; final Git commit pending local confirmation.
+- Phase 9 implementation progress: 4/16 steps (25%).
+- Overall completed phases: 8/13 (61.54%, equal phase count, not effort).
+
 - [ ] 9.5 Prompt Engineering and Banking Scope Restriction
 - [ ] 9.6 Banking Tool Development
 - [ ] 9.7 Secure Tool Registry and Execution

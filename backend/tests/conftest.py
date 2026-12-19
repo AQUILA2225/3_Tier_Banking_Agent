@@ -1,5 +1,8 @@
 
 import os
+
+# Initialize the application tracing policy before dependency imports.
+import app  # noqa: F401
 from collections.abc import Generator
 import pytest
 from fastapi.testclient import TestClient
