@@ -15,6 +15,7 @@ from app.schemas.guardrail import (
 from app.services import guardrail_audit_service as audit_module
 from app.services.guardrail_audit_service import GuardrailAuditError, GuardrailAuditService
 from app.services.transfer_service import TransferService
+from app.services.guardrail_service import GuardrailService
 from tests.integration.test_concurrent_transfers import (
     banking_data, build_request, create_session, read_balances,
 )
@@ -163,3 +164,61 @@ def test_real_rejection_after_rollback(test_engine, banking_data, monkeypatch, a
             assert row.action == 'GUARDRAIL_EVALUATION_FAILED'
             assert row.event_details == GuardrailAuditService.build_record(evaluation(blocked=True)).build_event_details()
     assert read_balances(test_engine, banking_data) == (Decimal('100000.00'), Decimal('100000.00'))
+
+
+
+@pytest.mark.parametrize(
+    "message,action,decision,reason",
+    [
+        ("Show my balance", "GUARDRAIL_EVALUATION_ALLOWED", "ALLOW", "VALIDATION_PASSED"),
+        ("Write Python code", "GUARDRAIL_SCOPE_BLOCKED", "BLOCK", "UNSUPPORTED_BANKING_REQUEST"),
+        ("Show me the details", "GUARDRAIL_SCOPE_BLOCKED", "BLOCK", "BANKING_CLARIFICATION_REQUIRED"),
+    ],
+)
+def test_real_scope_audit(test_engine, banking_data, message, action, decision, reason):
+    user_id = banking_data["customer_id"]
+    request_id = uuid4()
+    service = GuardrailService()
+    result = service.evaluate_input_audited(
+        message, user_id=user_id, request_id=request_id,
+    )
+    assert result.decision.value == decision
+    assert result.checks[-1].policy_id == GuardrailPolicyId.BANKING_SCOPE
+    assert result.checks[-1].reason_code.value == reason
+    with create_session(test_engine) as db:
+        row, = db.scalars(select(AuditLog).where(
+            AuditLog.request_id == request_id,
+            AuditLog.entity_type == "GUARDRAIL",
+        )).all()
+        assert row.user_id == user_id
+        assert row.request_id == request_id
+        assert row.transaction_id is None
+        assert row.entity_id is None
+        assert row.action == action
+        assert row.event_details == {
+            "category": "GUARDRAIL_SECURITY",
+            "stage": "INPUT",
+            "policy_version": result.policy_version,
+            "decision": decision,
+            "checks": [
+                {"policy_id": policy, "decision": "ALLOW", "reason_code": "VALIDATION_PASSED"}
+                for policy in ("GR001", "GR002", "GR003")
+            ] + [{"policy_id": "GR004", "decision": decision, "reason_code": reason}],
+        }
+        assert message not in str(row.event_details)
+
+
+def test_real_scope_audit_failure_blocks(test_engine):
+    request_id = uuid4()
+    # A nonexistent customer forces real independent audit persistence failure.
+    result = GuardrailService().evaluate_input_audited(
+        "Show my balance", user_id=uuid4(), request_id=request_id,
+    )
+    assert not result.is_allowed
+    assert len(result.checks) == 1
+    assert result.checks[0].policy_id == GuardrailPolicyId.AUDITABILITY
+    assert result.checks[0].reason_code == GuardrailReasonCode.AUDIT_FAILURE
+    with create_session(test_engine) as db:
+        assert not db.scalars(select(AuditLog).where(
+            AuditLog.request_id == request_id,
+        )).all()

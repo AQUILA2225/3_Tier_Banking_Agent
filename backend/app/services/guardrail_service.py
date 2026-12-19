@@ -9,6 +9,7 @@ from app.guardrails.input_guard import InputGuard
 from app.guardrails.output_guard import OutputGuard
 from app.guardrails.privacy_guard import PrivacyGuard
 from app.guardrails.prompt_guard import PromptGuard
+from app.guardrails.scope_guard import ScopeGuard
 from app.guardrails.tool_guard import ToolGuard
 from app.guardrails.transaction_policy import (
     TransactionSafetyPolicy,
@@ -62,6 +63,7 @@ class GuardrailService:
         self.input_guard = InputGuard(config=config)
         self.prompt_guard = PromptGuard(config=config)
         self.privacy_guard = PrivacyGuard(config=config)
+        self.scope_guard = ScopeGuard(config=config)
         self.output_guard = OutputGuard(config=config)
         self.tool_guard = ToolGuard(config=config)
 
@@ -156,6 +158,10 @@ class GuardrailService:
                 (
                     GuardrailPolicyId.SENSITIVE_INFORMATION,
                     self.privacy_guard.validate,
+                ),
+                (
+                    GuardrailPolicyId.BANKING_SCOPE,
+                    self.scope_guard.validate,
                 ),
             )
 
