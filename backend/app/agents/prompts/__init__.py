@@ -1,0 +1,1 @@
+"""Trusted prompt templates for the banking agent."""
