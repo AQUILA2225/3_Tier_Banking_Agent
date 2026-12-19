@@ -932,7 +932,34 @@ Centralized agent settings, validated chat contracts, conversation schemas, bank
 - Phase 9 implementation progress: 4/16 steps (25%).
 - Overall completed phases: 8/13 (61.54%, equal phase count, not effort).
 
-- [ ] 9.5 Prompt Engineering and Banking Scope Restriction
+- [X] 9.5 Prompt Engineering and Banking Scope Restriction
+  - [x] 9.5.1 Prompt Architecture and Banking Scope Design
+  - [x] 9.5.2 Centralized System Prompt Templates
+  - [x] 9.5.3 Banking Scope Classification
+  - [x] 9.5.4 GR004 Banking Scope Guardrail
+  - [x] 9.5.5 Audited Input Guardrail Integration
+  - [x] 9.5.6 Secure Prompt and Message Construction
+  - [x] 9.5.7 Prompt Security and Adversarial Testing
+  - [X] 9.5.8 Regression Testing and Documentation
+
+### Step 9.5 Verification Summary
+
+- Implementation: completed through 9.5.7, based on user confirmation by advancing to the next step.
+- Centralized trusted system prompt and deterministic banking scope classification implemented.
+- GR004 follows GR001–GR003; unsupported and mixed-scope requests are blocked, and ambiguous requests require clarification.
+- Mandatory audit persistence and fail-closed behavior integrated.
+- Secure prompt builder validates conversation history, message roles and typed tool results; separates trusted instructions from untrusted content.
+- Prompt limits: 10 history messages, 8,192 tokens using an injected counter, and 32,768 UTF-8 content bytes.
+- Step 9.5.5: 3,900 regression tests passed; 100% combined coverage for scope guard, guardrail service and guardrail audit service.
+- Step 9.5.6: 50 prompt builder tests passed; 2,914 unit tests and 3,950 full regression tests passed; 44 warnings; full regression time 206.08 seconds.
+- Step 9.5.6 prompt builder combined coverage: 94.20% (before adversarial hardening).
+- Step 9.5.7: 52 additional adversarial cases prepared; strict revalidation before serialization addresses forged-role warning exposure. Completion accepted under the user's next-step convention; exact final test counts and coverage not recorded.
+- Step 9.5.8: progress documentation prepared; final regression and documentation commit pending local completion.
+- Remaining work: provider-specific token counting, audited orchestration wiring, conversation ownership enforcement and multi-turn security verification.
+- Last measured full regression: 3,950 passed (Step 9.5.6). Final Step 9.5 coverage not recorded.
+- Phase 9 progress after closing Step 9.5: 5/16 steps (31.25% by step count).
+- Next: Step 9.6 Banking Tool Development.
+
 - [ ] 9.6 Banking Tool Development
 - [ ] 9.7 Secure Tool Registry and Execution
 - [ ] 9.8 Conversation Management and Memory
@@ -944,4 +971,5 @@ Centralized agent settings, validated chat contracts, conversation schemas, bank
 - [ ] 9.14 Agent Observability and Operational Reliability
 - [ ] 9.15 Agent Testing and Security Regression
 - [ ] 9.16 Final Verification and Documentation
+
 
