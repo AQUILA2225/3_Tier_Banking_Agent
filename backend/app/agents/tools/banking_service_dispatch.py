@@ -1,0 +1,167 @@
+"""Dispatch audited banking read calls using a short-lived clean session.
+
+Internal backend component only. Financial mutation dispatch remains
+disabled until Step 9.7.8. Detailed result validation and execution evidence
+are separate upcoming steps. Never send a pending result directly to the LLM.
+"""
+import logging
+from collections.abc import Iterator
+from contextlib import contextmanager
+from dataclasses import dataclass, field
+
+from sqlalchemy.orm import Session
+
+from app.agents.tools.audited_tool_validation import (
+    AuditedToolCall, AuditedToolValidator,
+)
+from app.agents.tools.tool_call_validation import ValidatedToolCall
+from app.agents.tools.tool_registry import (
+    ToolAccess, get_tool_definition,
+)
+from app.db.session import SessionLocal
+from app.schemas.agent_context import AgentExecutionContext
+from app.schemas.agent_error import AgentErrorCode, AgentException
+from app.schemas.agent_tool import AgentToolName
+from app.schemas.agent_tool_result import ToolSuccess, ToolFailure
+
+
+logger = logging.getLogger(__name__)
+
+
+_READ_TOOLS = frozenset({
+    AgentToolName.GET_ACCOUNTS,
+    AgentToolName.GET_ACCOUNT_BALANCE,
+    AgentToolName.GET_BENEFICIARIES,
+    AgentToolName.GET_TRANSACTION_HISTORY,
+    AgentToolName.GET_TRANSACTION_STATUS,
+})
+
+
+@dataclass(frozen=True, slots=True)
+class DispatchedToolCall:
+    """Backend-only pending result; not evidence of a verified tool outcome."""
+
+    admitted_call: AuditedToolCall = field(repr=False)
+    result: ToolSuccess | ToolFailure = field(repr=False)
+
+
+def _require_clean_session(db: object) -> None:
+    if (
+        not isinstance(db, Session)
+        or db.is_active is not True
+        or db.in_transaction() is not False
+        or db.new
+        or db.dirty
+        or db.deleted
+        or db.identity_map
+    ):
+        raise AgentException(AgentErrorCode.INTERNAL_ERROR)
+
+
+class BankingServiceDispatcher:
+    """One dispatcher around the request's existing audited validator.
+
+    The synchronous context manager keeps the validator's attempt scope
+    active while the backend handles the pending result. The banking session
+    is closed before yielding. No session or service is exposed in the result.
+    """
+
+    __slots__ = ("_validator",)
+
+    def __init__(self, *, validator: AuditedToolValidator) -> None:
+        if type(validator) is not AuditedToolValidator:
+            raise AgentException(AgentErrorCode.GUARDRAIL_UNAVAILABLE)
+        self._validator = validator
+
+    @contextmanager
+    def dispatch(
+        self,
+        *,
+        context: AgentExecutionContext,
+        tool_name: object,
+        arguments_json: object,
+    ) -> Iterator[DispatchedToolCall]:
+        """Admit, audit, then dispatch exactly one registered read handler.
+
+        Accepts only the original proposal and trusted context. No caller
+        supplied service, session, callable, prevalidated arguments or
+        idempotency key is accepted. Do not externally expose this interface.
+        """
+        with self._validator.validate(
+            context=context, tool_name=tool_name, arguments_json=arguments_json,
+        ) as admitted:
+            user_id, request_id = context.user_id, context.request_id
+            handler_started = False
+            try:
+                if (
+                    type(admitted) is not AuditedToolCall
+                    or admitted.context is not context
+                    or type(admitted.validated_call) is not ValidatedToolCall
+                ):
+                    raise AgentException(AgentErrorCode.GUARDRAIL_UNAVAILABLE)
+
+                validated = admitted.validated_call
+                definition = admitted.definition
+                if (
+                    type(validated.tool_name) is not AgentToolName
+                    or definition is not get_tool_definition(validated.tool_name)
+                    or type(validated.arguments) is not definition.argument_model
+                ):
+                    raise AgentException(AgentErrorCode.GUARDRAIL_UNAVAILABLE)
+
+                # Independent deny-by-default mutation gate. Transfer is not
+                # dispatched even if its guardrail evaluation was allowed.
+                if (
+                    validated.tool_name not in _READ_TOOLS
+                    or definition.access is not ToolAccess.READ
+                    or definition.requires_idempotency_key
+                ):
+                    raise AgentException(AgentErrorCode.ACCESS_DENIED)
+
+                self._validator.ensure_deadline()
+
+                # Do not use SessionLocal.begin(): existing banking services
+                # open, commit and roll back their own transactions.
+                with SessionLocal() as db:
+                    _require_clean_session(db)
+                    service = definition.service_type(db)
+                    # Constructors must not begin transactions or load data.
+                    _require_clean_session(db)
+                    self._validator.ensure_deadline()
+
+                    handler_started = True
+                    result = definition.handler(
+                        context=context,
+                        arguments=validated.arguments,
+                        service=service,
+                    )
+
+                    # Service transaction ownership must have completed.
+                    # Closing the session rolls back any leftover transaction.
+                    if db.in_transaction() is not False or db.is_active is not True:
+                        raise AgentException(AgentErrorCode.INTERNAL_ERROR)
+
+                    # This is only a coarse result type gate. Full nested
+                    # validation, name/request binding and evidence follow.
+                    if type(result) not in (definition.success_model, ToolFailure):
+                        raise AgentException(AgentErrorCode.INTERNAL_ERROR)
+
+            except AgentException as error:
+                if not handler_started:
+                    self._validator._audit_denial(
+                        error, user_id=user_id, request_id=request_id,
+                    )
+                raise
+            except Exception:
+                # Never expose database URLs, SQL, data or exception strings.
+                logger.error("BANKING_TOOL_DISPATCH_FAILED")
+                error = AgentException(AgentErrorCode.INTERNAL_ERROR)
+                if not handler_started:
+                    self._validator._audit_denial(
+                        error, user_id=user_id, request_id=request_id,
+                    )
+                raise error from None
+
+            # The banking session has closed; the audited attempt is still
+            # active. Do not catch or relabel downstream result/evidence errors.
+            yield DispatchedToolCall(admitted_call=admitted, result=result)
