@@ -1,8 +1,8 @@
 """Dispatch audited banking calls using a short-lived clean session.
 
 Internal backend component only. Transfer initiation requires a one-shot
-trusted operation binding. Detailed result validation and execution evidence
-are separate upcoming steps. Never send a pending result directly to the LLM.
+trusted operation binding. Results are strictly revalidated before release;
+execution evidence is still required before sending data to the LLM.
 """
 import logging
 from collections.abc import Iterator
@@ -16,6 +16,7 @@ from app.agents.tools.audited_tool_validation import (
 )
 from app.agents.tools.financial_mutation_guard import TrustedTransferOperation
 from app.agents.tools.tool_call_validation import ValidatedToolCall
+from app.agents.tools.tool_result_validation import validate_tool_result
 from app.agents.tools.tool_registry import (
     ToolAccess, get_tool_definition,
 )
@@ -40,7 +41,7 @@ _READ_TOOLS = frozenset({
 
 @dataclass(frozen=True, slots=True)
 class DispatchedToolCall:
-    """Backend-only pending result; not evidence of a verified tool outcome."""
+    """Backend-only validated result; execution evidence is still pending."""
 
     admitted_call: AuditedToolCall = field(repr=False)
     result: ToolSuccess | ToolFailure = field(repr=False)
@@ -172,10 +173,10 @@ class BankingServiceDispatcher:
                     if db.in_transaction() is not False or db.is_active is not True:
                         raise AgentException(AgentErrorCode.INTERNAL_ERROR)
 
-                    # This is only a coarse result type gate. Full nested
-                    # validation, name/request binding and evidence follow.
-                    if type(result) not in (definition.success_model, ToolFailure):
-                        raise AgentException(AgentErrorCode.INTERNAL_ERROR)
+
+                result = validate_tool_result(
+                    admitted_call=admitted, result=result, mutation_operation=operation,
+                )
 
                 # A late deadline cannot undo a committed mutation.
                 # Preserve the operation's reconciliation requirement even

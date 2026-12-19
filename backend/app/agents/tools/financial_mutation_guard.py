@@ -149,3 +149,16 @@ class TrustedTransferOperation:
             self._check(context, arguments)
             object.__setattr__(self, "_started", True)
             return self.idempotency_key
+
+    def verify_dispatched(
+        self, *, context: AgentExecutionContext, arguments: InitiateTransferArguments,
+    ) -> None:
+        """Verify binding after dispatch without resetting or consuming it again."""
+        with self._lock:
+            if (
+                context is not self._context
+                or _binding(context) != self._context_binding
+                or _intent(arguments) != self._authorized_intent
+                or not self._started
+            ):
+                raise AgentException(AgentErrorCode.ACCESS_DENIED)
