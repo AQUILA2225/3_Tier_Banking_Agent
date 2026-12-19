@@ -186,8 +186,8 @@ class BankingServiceDispatcher:
                 # A late deadline cannot undo a committed mutation.
                 # Preserve the operation's reconciliation requirement even
                 # when this check prevents release of the provisional result.
-                if operation is not None:
-                    self._validator.ensure_deadline()
+                # Read calls also cannot release a stale response.
+                self._validator.ensure_deadline()
 
                 result, evidence_id = evidence.complete(result=result, operation=operation)
 
