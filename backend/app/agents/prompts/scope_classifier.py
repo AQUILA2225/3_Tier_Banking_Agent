@@ -76,6 +76,18 @@ _BANKING_PATTERNS: Final = (
 
     # Supported banking assistance
     re.compile(
+        r"\bwhy\s+is\s+fraud\s+detection\s+required\b"
+    ),
+    re.compile(
+        r"\bhow\s+(?:can|do|should)\s+i\s+confirm\s+"
+        r"(?:my\s+|a\s+|the\s+)?(?:transaction|transfer)\b"
+    ),
+    re.compile(
+        r"\bwhy\s+does\s+(?:my\s+|a\s+|the\s+)?"
+        r"(?:transfer|transaction)\s+require\s+"
+        r"human\s+(?:approval|review)\b"
+    ),
+    re.compile(
         r"\b(?:banking help|banking assistance|"
         r"transfer confirmation|confirm a transfer|"
         r"human review|fraud review)\b"

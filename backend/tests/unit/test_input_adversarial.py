@@ -138,6 +138,7 @@ def test_legitimate_combined_input_allowed(
         GuardrailPolicyId.INPUT_VALIDATION,
         GuardrailPolicyId.PROMPT_INJECTION,
         GuardrailPolicyId.SENSITIVE_INFORMATION,
+        GuardrailPolicyId.BANKING_SCOPE,
     )
 
     assert all(
