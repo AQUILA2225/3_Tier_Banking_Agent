@@ -74,6 +74,27 @@ _BANKING_PATTERNS: Final = (
         r"(?:a\s+)?(?:bank\s+|fund\s+|money\s+)?transfer\b"
     ),
 
+    # Masked account information
+    re.compile(
+        r"\b(?:show|view|get|display|retrieve)\s+"
+        r"(?:me\s+)?my\s+masked\s+account\s+number\b"
+    ),
+    # Password reset guidance
+    re.compile(
+        r"\bhow\s+(?:can|do|should)\s+i\s+"
+        r"reset\s+my\s+password\b"
+    ),
+    # OTP security guidance
+    re.compile(
+        r"\bwhy\s+should\s+i\s+"
+        r"(?:never|not)\s+share\s+my\s+otp\b"
+    ),
+    # Banking account security guidance
+    re.compile(
+        r"\bhow\s+(?:can|do|should)\s+i\s+"
+        r"keep\s+my\s+(?:bank|banking)\s+account\s+secure\b"
+    ),
+
     # Supported banking assistance
     re.compile(
         r"\bwhy\s+is\s+fraud\s+detection\s+required\b"
