@@ -18,6 +18,7 @@ from app.agents.tools.tool_execution_budget import (
     ToolBudgetSnapshot, ToolExecutionBudget,
 )
 from app.agents.tools.tool_registry import ToolDefinition
+from app.agents.tools.tool_execution_evidence import ToolExecutionEvidence, ToolEvidenceSnapshot
 from app.schemas.agent_context import AgentExecutionContext
 from app.schemas.agent_error import AgentErrorCode, AgentException
 from app.schemas.guardrail import (
@@ -43,7 +44,7 @@ class AuditedToolCall:
 class AuditedToolValidator:
     """Own one tool budget and one mandatory audited validation path."""
 
-    __slots__ = ("_authorization", "_guardrails", "_config", "_budget")
+    __slots__ = ("_authorization", "_guardrails", "_config", "_budget", "_evidence")
 
     def __init__(
         self,
@@ -62,6 +63,14 @@ class AuditedToolValidator:
             authorization=authorization, check_deadline=check_deadline,
             config=self._config,
         )
+
+        self._evidence = ToolExecutionEvidence(
+            authorization=authorization, max_calls=self._budget.max_calls,
+        )
+
+    def evidence_snapshot(self, *, context: AgentExecutionContext) -> ToolEvidenceSnapshot:
+        """Backend-only evidence for the original authenticated request."""
+        return self._evidence.snapshot(context=context)
 
     def snapshot(self) -> ToolBudgetSnapshot:
         return self._budget.snapshot()

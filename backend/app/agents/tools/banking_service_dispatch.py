@@ -2,12 +2,13 @@
 
 Internal backend component only. Transfer initiation requires a one-shot
 trusted operation binding. Results are strictly revalidated before release;
-execution evidence is still required before sending data to the LLM.
+request-bound execution evidence is recorded before releasing the result.
 """
 import logging
 from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass, field
+from uuid import UUID
 
 from sqlalchemy.orm import Session
 
@@ -16,7 +17,6 @@ from app.agents.tools.audited_tool_validation import (
 )
 from app.agents.tools.financial_mutation_guard import TrustedTransferOperation
 from app.agents.tools.tool_call_validation import ValidatedToolCall
-from app.agents.tools.tool_result_validation import validate_tool_result
 from app.agents.tools.tool_registry import (
     ToolAccess, get_tool_definition,
 )
@@ -41,11 +41,12 @@ _READ_TOOLS = frozenset({
 
 @dataclass(frozen=True, slots=True)
 class DispatchedToolCall:
-    """Backend-only validated result; execution evidence is still pending."""
+    """Backend-only validated result and recorded evidence identifier."""
 
     admitted_call: AuditedToolCall = field(repr=False)
     result: ToolSuccess | ToolFailure = field(repr=False)
     mutation_operation: TrustedTransferOperation | None = field(default=None, repr=False)
+    evidence_id: UUID | None = None
 
 
 def _require_clean_session(db: object) -> None:
@@ -96,7 +97,9 @@ class BankingServiceDispatcher:
         supplied service, session, callable, prevalidated arguments or
         idempotency key is accepted. Do not externally expose this interface.
         """
-        with self._validator.validate(
+        with self._validator._evidence.attempt(
+            context=context, tool_name=tool_name,
+        ) as evidence, self._validator.validate(
             context=context, tool_name=tool_name, arguments_json=arguments_json,
         ) as admitted:
             user_id, request_id = context.user_id, context.request_id
@@ -109,6 +112,10 @@ class BankingServiceDispatcher:
                     or type(admitted.validated_call) is not ValidatedToolCall
                 ):
                     raise AgentException(AgentErrorCode.GUARDRAIL_UNAVAILABLE)
+
+                if evidence is None:
+                    raise AgentException(AgentErrorCode.INTERNAL_ERROR)
+                evidence.admit(admitted)
 
                 validated = admitted.validated_call
                 definition = admitted.definition
@@ -148,6 +155,7 @@ class BankingServiceDispatcher:
                     self._validator.ensure_deadline()
 
                     if operation is None:
+                        evidence.mark_dispatched()
                         handler_started = True
                         result = definition.handler(
                             context=context,
@@ -160,6 +168,7 @@ class BankingServiceDispatcher:
                         key = operation.begin_dispatch(
                             context=context, arguments=validated.arguments,
                         )
+                        evidence.mark_dispatched(operation)
                         handler_started = True
                         result = definition.handler(
                             context=context,
@@ -174,15 +183,13 @@ class BankingServiceDispatcher:
                         raise AgentException(AgentErrorCode.INTERNAL_ERROR)
 
 
-                result = validate_tool_result(
-                    admitted_call=admitted, result=result, mutation_operation=operation,
-                )
-
                 # A late deadline cannot undo a committed mutation.
                 # Preserve the operation's reconciliation requirement even
                 # when this check prevents release of the provisional result.
                 if operation is not None:
                     self._validator.ensure_deadline()
+
+                result, evidence_id = evidence.complete(result=result, operation=operation)
 
             except AgentException as error:
                 if not handler_started:
@@ -204,4 +211,5 @@ class BankingServiceDispatcher:
             # active. Do not catch or relabel downstream result/evidence errors.
             yield DispatchedToolCall(
                 admitted_call=admitted, result=result, mutation_operation=operation,
+                evidence_id=evidence_id,
             )
