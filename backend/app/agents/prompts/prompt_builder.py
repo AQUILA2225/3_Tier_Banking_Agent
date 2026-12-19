@@ -10,7 +10,7 @@ from collections.abc import Callable
 from uuid import UUID
 
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, SystemMessage
-from pydantic import TypeAdapter, ValidationError
+from pydantic import ValidationError
 
 from app.agents.prompts.system_prompt import get_system_prompt
 from app.guardrails.config import DEFAULT_GUARDRAIL_CONFIG, GuardrailConfig
@@ -39,7 +39,6 @@ _TOOL_TYPES = (
     AccountsSuccess, BalanceSuccess, BeneficiariesSuccess, HistorySuccess,
     TransactionStatusSuccess, InitiateTransferSuccess, ToolFailure,
 )
-_TOOL_RESULT_ADAPTER = TypeAdapter(AgentToolResult)
 
 
 class PromptBuilder:
@@ -72,10 +71,21 @@ class PromptBuilder:
         self._scope = ScopeGuard(config=config)
 
     def _require_allowed(self, check: object, policy: GuardrailPolicyId,
-                         stage: GuardrailStage) -> None:
+                        stage: GuardrailStage) -> None:
+        if type(check) is not GuardrailCheckResult:
+            raise AgentException(AgentErrorCode.GUARDRAIL_UNAVAILABLE)
+        try:
+            check = GuardrailCheckResult.model_validate({
+                "policy_id": check.policy_id,
+                "stage": check.stage,
+                "policy_version": check.policy_version,
+                "decision": check.decision,
+                "reason_code": check.reason_code,
+            }, strict=True)
+        except ValidationError:
+            raise AgentException(AgentErrorCode.GUARDRAIL_UNAVAILABLE) from None
         if (
-            not isinstance(check, GuardrailCheckResult)
-            or check.policy_id != policy
+            check.policy_id != policy
             or check.stage != stage
             or check.policy_version != self._config.policy_version
         ):
@@ -154,7 +164,10 @@ class PromptBuilder:
             for item in history:
                 if type(item) is not ConversationMessageResponse:
                     raise AgentException(AgentErrorCode.INVALID_REQUEST)
-                item = ConversationMessageResponse.model_validate(item.model_dump(mode="python"))
+                # Revalidate the instance itself before any serialization.
+                # This avoids Pydantic serialization warnings containing
+                # untrusted field values from a forged model instance.
+                item = ConversationMessageResponse.model_validate(item, strict=True)
                 if (
                     item.conversation_id != conversation_id
                     or item.request_id == request_id
@@ -167,17 +180,19 @@ class PromptBuilder:
                 # Apply the existing input-sized prompt/injection/privacy
                 # checks to every historical message, including assistant text.
                 self._check_text(item.content, current=False)
-                if item.role == MessageRole.USER:
-                    messages.append(HumanMessage(content=item.content))
-                elif item.role == MessageRole.ASSISTANT:
-                    messages.append(AIMessage(content=item.content))
-                else:
-                    raise AgentException(AgentErrorCode.INVALID_REQUEST)
+                # The strictly revalidated role can only be USER or ASSISTANT.
+                message_class = {
+                    MessageRole.USER: HumanMessage,
+                    MessageRole.ASSISTANT: AIMessage,
+                }[item.role]
+                messages.append(message_class(content=item.content))
 
             for result in tool_results:
                 if type(result) not in _TOOL_TYPES:
                     raise AgentException(AgentErrorCode.INVALID_REQUEST)
-                result = _TOOL_RESULT_ADAPTER.validate_python(result.model_dump(mode="python"))
+                # Validate against the original concrete result class before
+                # serialization; a forged discriminator cannot switch classes.
+                result = type(result).model_validate(result, strict=True)
                 if result.request_id != request_id:
                     raise AgentException(AgentErrorCode.INVALID_REQUEST)
                 # Only the strict result contract is forwarded. No raw tool
@@ -187,10 +202,15 @@ class PromptBuilder:
                      "result": result.model_dump(mode="json", exclude={"request_id"})},
                     ensure_ascii=False, separators=(",", ":"),
                 )
-                self._require_allowed(
-                    self._privacy.validate(serialized, stage=GuardrailStage.OUTPUT),
-                    GuardrailPolicyId.SENSITIVE_INFORMATION, GuardrailStage.OUTPUT,
-                )
+                try:
+                    self._require_allowed(
+                        self._privacy.validate(serialized, stage=GuardrailStage.OUTPUT),
+                        GuardrailPolicyId.SENSITIVE_INFORMATION, GuardrailStage.OUTPUT,
+                    )
+                except AgentException:
+                    raise
+                except Exception:
+                    raise AgentException(AgentErrorCode.GUARDRAIL_UNAVAILABLE) from None
                 # Data envelope, not a SystemMessage or a fabricated ToolMessage.
                 messages.append(HumanMessage(content=serialized))
 
