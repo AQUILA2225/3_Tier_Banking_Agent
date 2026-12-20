@@ -38,3 +38,15 @@ __all__ = [
     "RevocationReason",
     "TransferConfirmation"
 ]
+
+# Conversation management models
+from app.models.conversation import Conversation, ConversationStatus
+from app.models.conversation_message import ConversationMessage, MessageRole
+
+__all__ = list(dict.fromkeys([
+    *__all__,
+    "Conversation",
+    "ConversationStatus",
+    "ConversationMessage",
+    "MessageRole",
+]))
