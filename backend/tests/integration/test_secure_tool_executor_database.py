@@ -116,13 +116,16 @@ def assert_audits(engine, agent, *, allowed, blocked=0):
 def assert_success(agent, outcome, expected):
     assert type(outcome.result) is expected
     assert outcome.state is State.SUCCEEDED
-    assert not outcome.requires_reconciliation
+    requires_reconciliation = expected is InitiateTransferSuccess
+    assert outcome.requires_reconciliation is requires_reconciliation
     assert outcome.result.request_id == agent.context.request_id
     record = agent.evidence_snapshot().records[-1]
     assert record.evidence_id == outcome.evidence_id
     assert record.state is State.SUCCEEDED
     assert record.dispatched
     assert record.result == outcome.result
+    assert record.requires_reconciliation is requires_reconciliation
+    assert agent.requires_reconciliation is requires_reconciliation
     assert not agent.execution_pending
     assert not agent.budget_snapshot().active
     return outcome.result.data
