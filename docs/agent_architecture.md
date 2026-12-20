@@ -1412,10 +1412,87 @@ The user confirmed all 29 verification checklist items, including adversarial te
 
 ## 49. Step 9.6 Closure and Next Implementation Boundary
 
-Implementation and technical verification: complete (8/8 substeps). Final documentation prepared; final Git commit pending local confirmation. No new dependencies or migrations were introduced by the banking handlers.
+Implementation and technical verification: complete (8/8 substeps). Final documentation and Git commit subsequently confirmed by the user. No new dependencies or migrations were introduced by the banking handlers.
 
 The secure registry and mandatory audited executor (9.7) must be implemented before model-driven dispatch. It must enforce the six-tool allowlist, trusted context, strict argument validation, successful audit persistence, sequential execution, backend attempt budget including rejected calls, safe result mapping and trusted execution evidence. No database transaction may remain open during external LLM calls. Financial mutation retries must remain prohibited without trusted recovery.
 
 Conversation persistence (9.8), orchestration (9.9), full guardrail integration (9.10), durable transfer workflow (9.11), financial grounding (9.12), REST APIs (9.13), operational reliability (9.14), end-to-end security testing (9.15) and final verification (9.16) remain pending. Phase 10 implements the complete reviewer workflow. No later requirement is waived by Step 9.6 closure.
 
-Next: Step 9.7 – Secure Tool Registry and Execution, after local documentation commit confirmation.
+Next at the time of Step 9.6 closure: Step 9.7 – Secure Tool Registry and Execution.
+
+
+## 50. Secure Tool Registry and Execution (Step 9.7)
+
+Implementation through 9.7.14 was confirmed by the user, including local testing and Git commits. This section describes the implemented backend execution boundary. Apply and commit this closure documentation only after the final 9.7.15 verification commands succeed.
+
+### 50.1 Components and responsibilities
+
+All modules below are under `backend/app/agents/tools/`.
+
+| Module | Responsibility |
+|---|---|
+| tool_registry.py | Immutable allowlist of six approved banking tools, typed argument/result contracts, service binding and access metadata |
+| tool_authorization.py | Trusted authenticated customer and conversation-owner context; tool-specific permissions |
+| tool_execution_budget.py | Request-scoped attempt accounting, deadline checks and sequential execution ownership |
+| tool_call_validation.py | Strict validation of untrusted tool names, JSON arguments and guardrail evaluation contracts |
+| audited_tool_validation.py | Mandatory audited admission and safe denial; no dispatch after audit persistence failure |
+| banking_service_dispatch.py | Approved service invocation using a short-lived clean session |
+| financial_mutation_guard.py | Trusted operation/intent binding, stable per-customer operation key and one-shot dispatch |
+| tool_result_validation.py | Strict typed validation and reconstruction of tool results before release |
+| tool_execution_evidence.py | Bounded request-scoped backend-only evidence and reconciliation status |
+| secure_tool_executor.py | Unified synchronous/asynchronous execution boundary with shared ownership, deadlines and safe failure handling |
+
+Only get_accounts, get_account_balance, get_beneficiaries, get_transaction_history, get_transaction_status and initiate_transfer are available. No tool for customer confirmation, review approval, fraud-policy changes, SQL execution or direct fund movement is registered. The model supplies only a proposed tool name and serialized arguments, never trusted identity, permissions, service instances, counters or operation bindings.
+
+### 50.2 Execution lifecycle
+
+1. The trusted caller authenticates the customer and establishes conversation ownership before constructing one request-scoped executor. A context object alone does not authenticate a caller.
+2. Acquire execution ownership and check the shared request deadline; reserve an attempt using the backend-controlled default maximum of five calls. Invalid attempts count when admitted to the budget; exhausted or overlapping calls cannot dispatch.
+3. Evaluate tool guardrails using the existing audited service. Strictly verify the evaluated stage, decision, policy and argument type. Mandatory independent audit persistence must succeed before banking dispatch.
+4. Resolve the immutable registry entry and enforce AGENT_USE and the tool-specific permission. Rejections outside evaluation require safe denial handling. An ALLOW audit records a guardrail decision, not authorization to move money.
+5. Open a separate clean banking session, construct the approved service and invoke its approved handler once. The service owns its transaction; no model or external provider call occurs within this banking session.
+6. For initiation, enforce independently established intent and operation identity. Derive the stable backend idempotency key from the customer and operation ID, not from financial details alone. Never retry automatically.
+7. Close the session and recheck the deadline. Validate the exact typed result, request/tool identifiers and relevant argument bindings. Keep execution evidence on the backend; return only a validated result or safe error.
+8. Release execution ownership even when errors occur. Async calls offload the whole operation to a worker; cancellation is cooperative and the worker must drain before ownership is released. Cancellation or deadline expiry does not undo a committed mutation.
+
+### 50.3 Financial safety and reconciliation
+
+Transfer initiation creates or retrieves a pending transaction through the existing banking workflow. Fraud assessment, review routing, confirmation issuance and transaction auditing remain service responsibilities. Initiation does not move funds and cannot bypass customer confirmation or required human review.
+
+The corrected 9.7.14 database tests explicitly verify that **successful transfer initiation retains a reconciliation requirement**, including successful idempotent replay. SUCCEEDED records a validated handler result, not settled funds or delivery to a customer. Read-only successes do not require reconciliation. Financial failures after dispatch or a lost result remain conservative; UNCERTAIN requires recovery rather than an automatic retry. Reconciliation remains tied to the trusted operation identifier. A new executor can reuse the same trusted operation identity for idempotent replay; this is not a durable operation store or cross-request authorization protocol.
+
+Durable operation identity, recovery, confirmation coordination and restart-safe reconciliation are Step 9.11 requirements. Review actions remain Phase 10 responsibilities.
+
+### 50.4 Original architecture requirement traceability
+
+| Requirement | Implementation / verification |
+|---|---|
+| TE01 approved tools only | Immutable registry; forbidden-name tests |
+| TE02 secure executor | Unified entry point; assembly and integration tests |
+| TE03 authenticated customer | Trusted authorization; cross-customer isolation tests |
+| TE04 strict argument validation | Tool guardrails and exact schemas; malformed and extra-field tests |
+| TE05 backend limits | Budget and deadline checks; exhaustion tests |
+| TE06 sequential execution | Request-scoped ownership and async reliability tests |
+| TE07 mandatory audit | Real committed ALLOW/BLOCK rows; audit foreign-key failure prevents dispatch |
+| TE08 service authorization | Existing service/repository ownership checks; database isolation tests |
+| TE09 idempotent financial initiation | Trusted operation binding; replay, conflict and concurrent duplicate tests |
+| TE10 sanitized results | Exact typed reconstruction, masking and safe errors |
+| TE11 fail closed | Validation, audit, budget and deadline failure tests |
+| TE12 no confirmation/approval/execution | Registry restriction; unchanged balances and unconsumed confirmations |
+
+These are verified at the executor boundary, not an end-to-end proof of the eventual public agent API. Later orchestration must use the executor exclusively, never expose raw banking handlers or trust model-generated evidence.
+
+### 50.5 Verification evidence
+
+- Steps 9.7.1–9.7.13: user confirmed implementation, testing and commits.
+- Step 9.7.14: user confirmed the final corrected database integration tests and Git commit. The latest corrected test file is the authoritative baseline; it contains nine test functions and twelve parameterized test cases.
+- Real database integration verifies all six tools, masked account numbers, customer isolation, audit commit before dispatch, foreign-key audit failure, blocked proposal auditing, replay/conflict handling, concurrent idempotency, one fraud assessment and confirmation, unchanged balances, async dispatch and exhausted-budget denial.
+- Test fixtures use independently committed synthetic records in banking_agent_test_db under banking_test_app. Service and audit session factories are bound to the isolated test database. No live Gemini call or running FastAPI server is required.
+- Exact final regression counts, coverage percentages and timings for 9.7 were not supplied. Do not substitute earlier coverage figures or claim independently executed local tests.
+- Final closure gate: dependency check, complete regression with combined statement/branch coverage of at least 97%, security review, documentation verification and Git commit. The final run and commit are pending until the user completes them.
+
+## 51. Step 9.7 Closure and Next Implementation Boundary
+
+All fourteen implementation/testing substeps are user-confirmed. Step 9.7.15 supplies the final verification procedure and documentation; the section is considered closed only after the local gate and documentation commit succeed. No dependency change or database migration is necessary for 9.7.15.
+
+Next: Step 9.8 – Conversation Management and Memory. Establish persisted conversation ownership, message integrity, bounded retrieval, retention, concurrency and failure handling before LangChain orchestration in 9.9. Steps 9.10–9.16 and Phases 10–13 remain mandatory. Conversation ownership supplied to the executor is a trusted caller contract, not a replacement for the future conversation repository.

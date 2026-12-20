@@ -1,6 +1,6 @@
 # Step 9.7.1 – Secure Tool Execution Architecture and Contract Verification
 
-Status: design reviewed against available source; local contract tests and commit pending.
+Status: original design approved; implementation and testing through 9.7.14 and associated commits subsequently confirmed by the user. Final closure is conditional on 9.7.15 verification and documentation commit.
 
 ## Existing contracts
 
@@ -30,4 +30,13 @@ All handlers require keyword-only context, arguments and service. Transfer addit
 
 9.7.1 contract verification; 9.7.2 immutable registry; 9.7.3 trusted context and authorization; 9.7.4 budget and sequential execution; 9.7.5 validation and guardrails; 9.7.6 mandatory auditing; 9.7.7 dispatch; 9.7.8 mutation protection; 9.7.9 result validation; 9.7.10 evidence; 9.7.11 assembly; 9.7.12 reliability; 9.7.13 adversarial tests; 9.7.14 database integration; 9.7.15 final verification and documentation.
 
-All TE01–TE12 remain mandatory. No new dependency or migration proposed for this design step. No production executor implemented here. The contract tests check signatures, exact allowlist, schema metadata, customer permission mapping, audited interface and default budget; they do not prove runtime security. Available source snapshots were inspected, not the live local repository. Syntax compilation passed; local pytest pending. Historical 9.5.8 closure remains unconfirmed. Step 9.6 final documentation and commit confirmed by user.
+All TE01–TE12 remain mandatory. No new dependency or migration proposed for this design step. At the original 9.7.1 design stage, no production executor was implemented. The contract tests check signatures, exact allowlist, schema metadata, customer permission mapping, audited interface and default budget; they do not prove runtime security. Later implementation and local pytest completion through 9.7.14 were confirmed by the user. Historical 9.5.8 closure remains unconfirmed. Step 9.6 final documentation and commit confirmed by user.
+
+
+## Final implementation notes (Step 9.7.15)
+
+The original TE01–TE12 contract remains unchanged. See agent_architecture.md, sections 50–51, for the implemented module map, execution lifecycle, requirement traceability and closure gate.
+
+The final corrected database suite distinguishes successfully validated initiation from settlement: a successful initiation retains reconciliation status. A post-dispatch uncertainty must not lead to automatic retries. Rebuilding the executor with the same trusted operation ID is permitted by the idempotency contract, but durable operation ownership and restart-safe recovery remain Step 9.11 requirements.
+
+The user confirmed testing and Git commits through 9.7.14. Exact aggregate counts and coverage for Step 9.7 were not provided. Commit this closure documentation only after the final full regression and coverage gate succeed. Conversation ownership persistence, end-to-end orchestration, API exposure and full financial grounding remain later implementation requirements.

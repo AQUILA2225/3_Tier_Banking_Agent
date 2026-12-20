@@ -981,8 +981,36 @@ Centralized agent settings, validated chat contracts, conversation schemas, bank
 - Phase 9: five major steps explicitly closed (9.1–9.4 and 9.6); 9.5.8 historical closure remains unconfirmed. Six of sixteen steps (37.5%) if 9.5.8 is subsequently confirmed. Overall: eight of thirteen phases complete (61.54% by phase count, not effort).
 - Secure audited executor and attempt budgets remain Step 9.7; durable operation identity and recovery remain Step 9.11. No direct model access to handlers is permitted.
 - Step 9.5.8 final verification was not independently confirmed in available records; retain its pending status rather than invent results.
+- [x] 9.7 Secure Tool Registry and Execution (closure conditional on Step 9.7.15 verification and commit)
+  - [x] 9.7.1 Secure Tool Execution Architecture and Contract Verification
+  - [x] 9.7.2 Immutable Banking Tool Registry
+  - [x] 9.7.3 Trusted Execution Context and Authorization
+  - [x] 9.7.4 Tool Execution Budget and Sequential Execution
+  - [x] 9.7.5 Tool Call Validation and Security Guardrails
+  - [x] 9.7.6 Mandatory Audited Tool Validation
+  - [x] 9.7.7 Secure Banking Service Dispatch
+  - [x] 9.7.8 Financial Mutation and Idempotency Protection
+  - [x] 9.7.9 Tool Result Validation
+  - [x] 9.7.10 Tool Execution Evidence
+  - [x] 9.7.11 Secure Tool Executor Assembly
+  - [x] 9.7.12 Tool Execution Reliability and Failure Handling
+  - [x] 9.7.13 Adversarial Security Testing
+  - [x] 9.7.14 Database Integration Testing
+  - [x] 9.7.15 Final Verification and Documentation (apply/commit only after the final gate passes)
 
-- [ ] 9.7 Secure Tool Registry and Execution
+### Step 9.7 Verification Summary
+
+- Implementation and testing: 14/15 substeps explicitly confirmed, including Git commits, through 9.7.14.
+- Final verification and documentation: prepared in 9.7.15; local final regression, coverage and documentation commit remain the closure gate.
+- Six immutable registered tools, trusted execution context, tool permission checks, five-call request budget, sequential execution, mandatory audited admission, clean service sessions, result validation and backend-only execution evidence implemented.
+- Financial mutation: trusted operation/intent binding, stable idempotency protection and a one-shot dispatch boundary. Corrected 9.7.14 tests verify that successful initiation retains reconciliation status; no confirmation, approval or fund movement is exposed to the agent.
+- Adversarial and PostgreSQL integration tests confirmed by the user. Latest corrected database suite contains 12 cases, covering all six approved banking tools, customer isolation, real audit persistence, audit failure, budget denial, transfer replay/conflict/concurrency, fraud and confirmation records, unchanged balances and async dispatch.
+- Exact final test counts, coverage, warnings and duration were not supplied; no invented results. Required final gate: dependency check, complete regression with branch coverage >=97%, documentation review and successful Git commit.
+- No new dependencies or migrations in 9.7.15.
+- Remaining design boundaries: persisted conversation ownership and memory (9.8), exclusive executor use by LangChain (9.9), full guardrail lifecycle (9.10), durable operation identity and recovery (9.11), financial grounding (9.12), agent API (9.13), operational reliability (9.14), security regression (9.15), final Phase 9 verification (9.16).
+- Step 9.7 closure advances Phase 9 to six explicitly closed major steps (9.1–9.4, 9.6–9.7) out of 16 (37.5%); seven of 16 (43.75%) if the historical 9.5.8 closure is confirmed. The 9.5.8 documentation gap remains noted; its implementation was not discarded.
+- Overall: 8/13 phases complete (61.54% by phase count, not effort). Phase 9 remains in progress.
+- Next after final local confirmation: 9.8 Conversation Management and Memory.
 - [ ] 9.8 Conversation Management and Memory
 - [ ] 9.9 LangChain Agent Orchestration
 - [ ] 9.10 Agent Guardrail Integration
