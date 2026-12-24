@@ -41,6 +41,13 @@ _TOOL_TYPES = (
 )
 
 
+class PromptBudgetExceeded(AgentException):
+    """The prompt exceeds the configured context budget."""
+
+    def __init__(self) -> None:
+        super().__init__(AgentErrorCode.INVALID_REQUEST)
+
+
 class PromptBuilder:
     """Only trusted code may supply a token counter or backend identifiers."""
 
@@ -199,7 +206,7 @@ class PromptBuilder:
                 # output, errors, request IDs or caller-supplied role metadata.
                 serialized = json.dumps(
                     {"kind": "backend_tool_result_data",
-                     "result": result.model_dump(mode="json", exclude={"request_id"})},
+                    "result": result.model_dump(mode="json", exclude={"request_id"})},
                     ensure_ascii=False, separators=(",", ":"),
                 )
                 try:
@@ -216,12 +223,12 @@ class PromptBuilder:
 
             messages.append(HumanMessage(content=message))
             if sum(len(item.content.encode("utf-8")) for item in messages) > MAX_PROMPT_BYTES:
-                raise AgentException(AgentErrorCode.INVALID_REQUEST)
+                raise PromptBudgetExceeded()
             tokens = self._count_tokens(tuple(messages))
             if type(tokens) is not int or tokens <= 0:
                 raise AgentException(AgentErrorCode.INTERNAL_ERROR)
             if tokens > self._max_prompt_tokens:
-                raise AgentException(AgentErrorCode.INVALID_REQUEST)
+                raise PromptBudgetExceeded()
             return messages
         except AgentException:
             raise
