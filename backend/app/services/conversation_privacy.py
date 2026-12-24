@@ -80,14 +80,16 @@ class ConversationPrivacyService:
         # exclude numeric financial values and identifiers.
         if any(
             character.isnumeric()
-            for character in normalized
+            for representation in (sanitized, normalized)
+            for character in representation
         ):
             return None
 
         # Exclude common currency symbols.
         if any(
             unicodedata.category(character) == "Sc"
-            for character in normalized
+            for representation in (sanitized, normalized)
+            for character in representation
         ):
             return None
 
