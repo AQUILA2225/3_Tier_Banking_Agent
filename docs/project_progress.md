@@ -1010,8 +1010,76 @@ Centralized agent settings, validated chat contracts, conversation schemas, bank
 - Remaining design boundaries: persisted conversation ownership and memory (9.8), exclusive executor use by LangChain (9.9), full guardrail lifecycle (9.10), durable operation identity and recovery (9.11), financial grounding (9.12), agent API (9.13), operational reliability (9.14), security regression (9.15), final Phase 9 verification (9.16).
 - Step 9.7 closure advances Phase 9 to six explicitly closed major steps (9.1–9.4, 9.6–9.7) out of 16 (37.5%); seven of 16 (43.75%) if the historical 9.5.8 closure is confirmed. The 9.5.8 documentation gap remains noted; its implementation was not discarded.
 - Overall: 8/13 phases complete (61.54% by phase count, not effort). Phase 9 remains in progress.
+
 - Next after final local confirmation: 9.8 Conversation Management and Memory.
+
 - [ ] 9.8 Conversation Management and Memory
+
+- [x] 9.8 Conversation Management and Memory
+  - [x] 9.8.1 Architecture and Contract Verification
+  - [x] 9.8.2 Conversation Model
+  - [x] 9.8.3 Message Model
+  - [x] 9.8.4 Migration and Integrity
+  - [x] 9.8.5 Conversation Repository
+  - [x] 9.8.6 Message Repository
+  - [x] 9.8.7 Lifecycle Service
+  - [x] 9.8.8 Ownership and Authorization
+  - [x] 9.8.9 Privacy and Sanitization
+  - [x] 9.8.10 History and Context Budget
+  - [x] 9.8.11 LangChain Memory Adapter
+  - [x] 9.8.12 Atomic Persistence
+  - [x] 9.8.13 Concurrency and Recovery
+  - [x] 9.8.14 Retention and Deletion
+  - [x] 9.8.15 Adversarial Testing
+  - [x] 9.8.16 PostgreSQL Integration
+  - [x] 9.8.17 Final Verification and Documentation
+
+### Step 9.8 Verification Summary
+
+- Status: COMPLETED.
+- Implementation and technical verification: 17/17 substeps (100%).
+- Persistent conversation and message storage implemented using PostgreSQL, SQLAlchemy and Alembic.
+- Owner-scoped repositories, conversation lifecycle management, ownership validation and cross-user isolation implemented.
+- Privacy validation, content sanitization, credential filtering and historical prompt injection checks implemented.
+- Bounded conversation history with a maximum of 10 messages, 8192 prompt tokens and 32768 prompt bytes implemented.
+- LangChain memory adapter implemented for authorized and validated conversation context construction.
+- Atomic USER/ASSISTANT message persistence, deterministic message ordering, rollback protection and duplicate request handling implemented.
+- Persistent request claims, generation fencing, concurrent request protection and conservative claim recovery implemented.
+- Maximum 30-day conversation retention and bounded cleanup batches of 100 records implemented.
+- Adversarial security testing completed, covering sensitive information, prompt injection, forged approval flags, corrupted history and unauthorized access.
+- PostgreSQL integration testing completed, covering atomic persistence, rollback, ownership isolation, concurrent claims, retention and financial record preservation.
+- Adversarial security tests: all passed (69 planned cases).
+- PostgreSQL memory integration tests: all passed (24 planned cases).
+- Dependency verification: Passed.
+- Database migration verification: Passed.
+- Full regression testing: Passed.
+- Failed tests: 0, as confirmed by the user.
+- Exact final regression count, coverage percentage, warnings and execution duration were not supplied.
+- Technical documentation: Completed.
+- Project progress documentation: Updated.
+- Final verification checklist: 9/9 completed.
+- Final Git commit: Successfully completed.
+- No new dependencies or migrations introduced in Step 9.8.17.
+
+### Remaining Integration Boundaries
+
+- LangChain agent orchestration remains Step 9.9.
+- Complete agent guardrail lifecycle integration remains Step 9.10.
+- Durable financial operation identity and trusted reconciliation remain Step 9.11.
+- Financial response grounding remains Step 9.12.
+- Conversation and agent REST API integration remains Step 9.13.
+- Production token counting, scheduled retention cleanup and operational reliability require further integration and verification.
+- Explicit deletion-preservation tests for fraud assessments, reviews and audit logs remain outstanding.
+- Conversation memory must never serve as financial authorization or replace current financial information from trusted banking services.
+
+### Project Progress
+
+- Step 9.8: 17/17 substeps completed (100%).
+- Phase 9 implementation progress: 8/16 modules (50%), assuming closure of all preceding modules.
+- Historical Step 9.5.8 closure documentation remains unconfirmed in the available records.
+- Overall completed phases: 8/13 (61.54%).
+- Progress percentages represent completed module or phase counts, not implementation effort.
+
 - [ ] 9.9 LangChain Agent Orchestration
 - [ ] 9.10 Agent Guardrail Integration
 - [ ] 9.11 AI-Assisted Transaction Workflow
