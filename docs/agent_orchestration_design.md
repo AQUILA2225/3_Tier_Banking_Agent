@@ -120,8 +120,20 @@ Conversation persistence failure must not cause another financial mutation.
 
 - [X] 9.9.1 Orchestration Architecture and Contract Verification
 - [X] 9.9.2 Agent Execution State and Context
-- [ ] 9.9.3 Request Initialization and Conversation Claim
-- [ ] 9.9.4 LangChain Prompt and Memory Integration
+- [X] 9.9.3 Request Initialization and Conversation Claim
+
+- [X] 9.9.4 LangChain Prompt and Memory Integration
+
+- Extended the existing LangChainMemoryAdapter with build_for_execution().
+- Prompt construction now obtains customer, conversation and request identifiers from AgentExecutionState.
+- Revalidates the trusted ToolAuthorization context before accessing memory.
+- Checks the shared execution deadline before and after prompt construction.
+- Reuses ConversationHistoryService and PromptBuilder without duplicating their validation logic.
+- Preserves complete-turn history trimming and existing prompt token and byte limits.
+- Accepts only INITIALIZED and RUNNING execution states.
+- Does not invoke Gemini, execute tools, or persist conversation messages.
+- No database migration or new dependency required.
+
 - [ ] 9.9.5 Gemini Structured Invocation Integration
 - [ ] 9.9.6 Agent Decision and Action Routing
 - [ ] 9.9.7 Secure Tool Executor Integration
