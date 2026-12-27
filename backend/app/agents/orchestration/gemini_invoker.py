@@ -5,7 +5,7 @@ from collections.abc import Sequence
 from langchain_core.messages import BaseMessage
 
 from app.agents.llm.gemini_client import GeminiClient
-from app.agents.orchestration.execution_state import (
+from app.agents.execution_state import (
     AgentExecutionState,
     ExecutionStatus,
 )

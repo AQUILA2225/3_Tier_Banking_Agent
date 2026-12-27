@@ -6,7 +6,7 @@ import pytest
 
 from app.agents.llm.deadline import ExecutionDeadline
 from app.agents.llm.retry_policy import LLMCallBudget
-from app.agents.orchestration.execution_state import (
+from app.agents.execution_state import (
     AgentExecutionState,
     ExecutionStatus,
 )
@@ -30,7 +30,7 @@ from app.schemas.agent_output import (
     AgentOutput,
     AgentResponseType,
 )
-
+from app.agents.llm.gemini_client import GeminiClient
 
 pytestmark = pytest.mark.unit
 
@@ -101,7 +101,7 @@ def execution_state():
 
 @pytest.fixture
 def gemini_client(output):
-    client = Mock()
+    client = Mock(spec=GeminiClient)
     client.invoke_structured = AsyncMock(
         return_value=output
     )
@@ -144,14 +144,20 @@ def test_same_execution_budget_is_reused(
     invoker,
     execution_state,
     messages,
+    gemini_client,
 ):
+    async def consume_budget(*args, **kwargs):
+        kwargs["budget"].consume()
+        return gemini_client.invoke_structured.return_value
+    gemini_client.invoke_structured.side_effect = consume_budget
+    
     asyncio.run(
         invoker.invoke(
             state=execution_state,
             messages=messages,
         )
     )
-
+    
     assert execution_state.llm_budget.used_calls == 1
 
 
