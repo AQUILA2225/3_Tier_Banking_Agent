@@ -118,8 +118,8 @@ Conversation persistence failure must not cause another financial mutation.
 
 ## 10. Implementation Roadmap
 
-- [ ] 9.9.1 Orchestration Architecture and Contract Verification
-- [ ] 9.9.2 Agent Execution State and Context
+- [X] 9.9.1 Orchestration Architecture and Contract Verification
+- [X] 9.9.2 Agent Execution State and Context
 - [ ] 9.9.3 Request Initialization and Conversation Claim
 - [ ] 9.9.4 LangChain Prompt and Memory Integration
 - [ ] 9.9.5 Gemini Structured Invocation Integration
