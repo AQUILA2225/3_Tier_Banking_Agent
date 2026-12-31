@@ -15,3 +15,4 @@ langchain-google-genai==4.5.4
 
 # Compatibility with Google GenAI SDK
 tenacity>=8.2.3,<9.2.0
+tiktoken>=0.14.0,<0.15.0

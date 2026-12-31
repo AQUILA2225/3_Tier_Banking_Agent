@@ -175,6 +175,7 @@ def test_json_serialization():
     assert result.model_dump(mode="json") == {
         "response_type": "GENERAL_RESPONSE",
         "message_code": "GREETING",
+        "tool_call": None,
     }
 
 def test_json_round_trip():
