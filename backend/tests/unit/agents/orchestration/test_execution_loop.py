@@ -9,6 +9,7 @@ from uuid import uuid4
 import pytest
 
 from app.agents.execution_state import ExecutionStatus
+from app.agents.llm.retry_policy import LLMCallBudget
 from app.agents.orchestration.decision_router import (
     AgentDecision,
     AgentDecisionKind,
@@ -37,6 +38,7 @@ class FakeExecutionState:
         self.deadline = SimpleNamespace(
             ensure_active=Mock()
         )
+        self.llm_budget = LLMCallBudget(max_calls=6)
         self.reconciliation_required = False
         self.recorded_results = []
 
@@ -299,7 +301,6 @@ def test_deadline_expiry_after_tool_prevents_next_model_invocation():
     )
 
     async def execute_tool(**kwargs):
-        # The tool finishes, but the shared request deadline expires.
         state.deadline.ensure_active.side_effect = AgentException(
             AgentErrorCode.TIMEOUT
         )
@@ -316,11 +317,68 @@ def test_deadline_expiry_after_tool_prevents_next_model_invocation():
     assert state.status is ExecutionStatus.FAILED
 
     state.tool_executor.execute_async.assert_awaited_once()
+    verifier.verify.assert_not_called()
+    assert state.recorded_results == []
+
+    invoker.invoke.assert_awaited_once()
+    memory.build_for_execution.assert_called_once()
+
+
+def test_llm_budget_exhaustion_prevents_next_provider_invocation():
+    state = FakeExecutionState()
+    state.llm_budget = LLMCallBudget(max_calls=1)
+
+    tool_result = object()
+    outcome = make_outcome()
+
+    call_decision = AgentDecision(
+        kind=AgentDecisionKind.CALL_TOOL,
+        output=None,
+        tool_name=AgentToolName.GET_ACCOUNTS,
+        arguments=GetAccountsArguments(),
+    )
+
+    loop, memory, invoker, router, verifier, claims = make_loop(
+        state,
+        [call_decision],
+        verified_outcome=SimpleNamespace(result=tool_result),
+    )
+
+    state.tool_executor.execute_async.return_value = outcome
+
+    provider_invocations = 0
+
+    async def invoke(*, state, messages):
+        nonlocal provider_invocations
+
+        # The same request-local budget is consumed for each invocation.
+        state.llm_budget.consume()
+
+        # This represents the provider call. It must not run after
+        # the shared budget has been exhausted.
+        provider_invocations += 1
+        return object()
+
+    invoker.invoke.side_effect = invoke
+
+    with pytest.raises(AgentException) as exc_info:
+        asyncio.run(loop.execute(state))
+
+    assert (
+        exc_info.value.code
+        == AgentErrorCode.RATE_LIMIT_EXCEEDED.value
+    )
+
+    assert state.status is ExecutionStatus.FAILED
+
+    # Only the first provider invocation was admitted.
+    assert provider_invocations == 1
+
+    # The second orchestration attempt was rejected by the budget.
+    assert invoker.invoke.await_count == 2
+
+    assert state.llm_budget.used_calls == 1
+
+    state.tool_executor.execute_async.assert_awaited_once()
     verifier.verify.assert_called_once()
     assert state.recorded_results == [tool_result]
-
-    # The expired request must not start another model invocation.
-    invoker.invoke.assert_awaited_once()
-
-    # Memory must not be rebuilt for another iteration.
-    memory.build_for_execution.assert_called_once()
