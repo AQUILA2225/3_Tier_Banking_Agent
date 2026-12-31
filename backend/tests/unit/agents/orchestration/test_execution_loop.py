@@ -277,3 +277,50 @@ def test_invalid_tool_arguments_fail_closed():
     assert state.status is ExecutionStatus.FAILED
     state.tool_executor.execute_async.assert_not_called()
     verifier.verify.assert_not_called()
+
+
+def test_deadline_expiry_after_tool_prevents_next_model_invocation():
+    state = FakeExecutionState()
+
+    tool_result = object()
+    outcome = make_outcome()
+
+    call_decision = AgentDecision(
+        kind=AgentDecisionKind.CALL_TOOL,
+        output=None,
+        tool_name=AgentToolName.GET_ACCOUNTS,
+        arguments=GetAccountsArguments(),
+    )
+
+    loop, memory, invoker, router, verifier, claims = make_loop(
+        state,
+        [call_decision],
+        verified_outcome=SimpleNamespace(result=tool_result),
+    )
+
+    async def execute_tool(**kwargs):
+        # The tool finishes, but the shared request deadline expires.
+        state.deadline.ensure_active.side_effect = AgentException(
+            AgentErrorCode.TIMEOUT
+        )
+        return outcome
+
+    state.tool_executor.execute_async.side_effect = execute_tool
+
+    invoker.invoke.return_value = object()
+
+    with pytest.raises(AgentException) as exc_info:
+        asyncio.run(loop.execute(state))
+
+    assert exc_info.value.code == AgentErrorCode.TIMEOUT.value
+    assert state.status is ExecutionStatus.FAILED
+
+    state.tool_executor.execute_async.assert_awaited_once()
+    verifier.verify.assert_called_once()
+    assert state.recorded_results == [tool_result]
+
+    # The expired request must not start another model invocation.
+    invoker.invoke.assert_awaited_once()
+
+    # Memory must not be rebuilt for another iteration.
+    memory.build_for_execution.assert_called_once()
