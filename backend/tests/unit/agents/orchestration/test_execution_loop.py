@@ -382,3 +382,52 @@ def test_llm_budget_exhaustion_prevents_next_provider_invocation():
     state.tool_executor.execute_async.assert_awaited_once()
     verifier.verify.assert_called_once()
     assert state.recorded_results == [tool_result]
+
+def test_tool_budget_exhaustion_stops_orchestration_loop():
+    state = FakeExecutionState()
+
+    first_tool_result = object()
+    first_outcome = make_outcome()
+
+    call_decision = AgentDecision(
+        kind=AgentDecisionKind.CALL_TOOL,
+        output=None,
+        tool_name=AgentToolName.GET_ACCOUNTS,
+        arguments=GetAccountsArguments(),
+    )
+
+    loop, memory, invoker, router, verifier, claims = make_loop(
+        state,
+        [call_decision, call_decision],
+        verified_outcome=SimpleNamespace(result=first_tool_result),
+    )
+
+    state.tool_executor.execute_async.side_effect = [
+        first_outcome,
+        AgentException(AgentErrorCode.RATE_LIMIT_EXCEEDED),
+    ]
+
+    invoker.invoke.return_value = object()
+
+    with pytest.raises(AgentException) as exc_info:
+        asyncio.run(loop.execute(state))
+
+    assert (
+        exc_info.value.code
+        == AgentErrorCode.RATE_LIMIT_EXCEEDED.value
+    )
+
+    # The orchestration must fail safely.
+    assert state.status is ExecutionStatus.FAILED
+
+    # Two tool attempts reached the secure executor:
+    # one succeeded and the next was rejected.
+    assert state.tool_executor.execute_async.await_count == 2
+
+    # Only the successful tool result was verified and recorded.
+    verifier.verify.assert_called_once()
+    assert state.recorded_results == [first_tool_result]
+
+    # No third model invocation or additional tool execution occurred.
+    assert invoker.invoke.await_count == 2
+    assert memory.build_for_execution.call_count == 2
