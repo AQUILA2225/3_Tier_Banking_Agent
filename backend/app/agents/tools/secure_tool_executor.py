@@ -17,8 +17,8 @@ from app.agents.tools.audited_tool_validation import AuditedToolValidator
 from app.agents.tools.banking_service_dispatch import BankingServiceDispatcher, DispatchedToolCall
 from app.agents.tools.financial_mutation_guard import TrustedTransferOperation
 from app.agents.tools.tool_authorization import ToolAuthorization
-from app.agents.tools.tool_execution_budget import ToolBudgetSnapshot
-from app.agents.tools.tool_execution_evidence import ToolEvidenceSnapshot, ToolExecutionState
+from app.agents.tools.tool_execution_budget import ( ToolBudgetSnapshot, ToolExecutionBudget,)
+from app.agents.tools.tool_execution_evidence import ( ToolEvidenceSnapshot, ToolExecutionState, ToolExecutionEvidence, )
 from app.schemas.agent_context import AgentExecutionContext
 from app.schemas.agent_error import AgentErrorCode, AgentException
 from app.schemas.agent_tool import AgentToolName, InitiateTransferArguments
@@ -134,6 +134,37 @@ class SecureToolExecutor:
         """Trusted request context for backend orchestration only."""
         self._authorization.validate_context(self._authorization.context)
         return self._authorization.context
+    
+    @property
+    def execution_budget(self) -> ToolExecutionBudget:
+        """Canonical budget retained by this executor."""
+        self._authorization.validate_context(self._authorization.context)
+        return self._validator.execution_budget
+
+    @property
+    def execution_evidence(self) -> ToolExecutionEvidence:
+        """Canonical evidence ledger retained by this executor."""
+        self._authorization.validate_context(self._authorization.context)
+        return self._validator.execution_evidence
+
+    def owns_execution_resources(
+        self,
+        *,
+        authorization: ToolAuthorization,
+        tool_budget: ToolExecutionBudget,
+        evidence: ToolExecutionEvidence,
+    ) -> bool:
+        """Verify that state uses this executor's exact request resources."""
+        self._authorization.validate_context(self._authorization.context)
+
+        return (
+            type(authorization) is ToolAuthorization
+            and type(tool_budget) is ToolExecutionBudget
+            and type(evidence) is ToolExecutionEvidence
+            and self._authorization is authorization
+            and self._validator.execution_budget is tool_budget
+            and self._validator.execution_evidence is evidence
+        )
 
     @property
     def requires_reconciliation(self) -> bool:

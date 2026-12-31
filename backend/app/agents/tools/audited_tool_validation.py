@@ -52,21 +52,76 @@ class AuditedToolValidator:
         authorization: ToolAuthorization,
         check_deadline: Callable[[], None],
         guardrails: GuardrailService,
+        budget: ToolExecutionBudget | None = None,
+        evidence: ToolExecutionEvidence | None = None,
     ) -> None:
         # Trusted composition only; never accept a model-provided evaluator.
+        if type(authorization) is not ToolAuthorization:
+            raise AgentException(AgentErrorCode.ACCESS_DENIED)
+        
         if type(guardrails) is not GuardrailService:
             raise AgentException(AgentErrorCode.GUARDRAIL_UNAVAILABLE)
+        
+        if not callable(check_deadline):
+            raise AgentException(AgentErrorCode.INTERNAL_ERROR)
+        
+        authorization.validate_context(authorization.context)
+        
+        if (budget is None) != (evidence is None):
+            raise AgentException(AgentErrorCode.INTERNAL_ERROR)
+
+        
         self._authorization = authorization
         self._guardrails = guardrails
         self._config = guardrails.config
-        self._budget = ToolExecutionBudget(
-            authorization=authorization, check_deadline=check_deadline,
-            config=self._config,
-        )
+        
+        if budget is None:
+            budget = ToolExecutionBudget(
+                authorization=authorization,
+                check_deadline=check_deadline,
+                config=self._config,
+            )
+            
+            evidence = ToolExecutionEvidence(
+                authorization=authorization,
+                max_calls=budget.max_calls,
+            )
+            
+        else:
+            if(
+                type(budget) is not ToolExecutionBudget
+                or type(evidence) is not ToolExecutionEvidence
+            ):
+                raise AgentException(AgentErrorCode.INTERNAL_ERROR)
+            
+            budget_snapshot = budget.snapshot()
+            evidence_snapshot = evidence.snapshot(
+                context=authorization.context,
+            )
+            
+            if (
+                budget_snapshot.used_calls != 0
+                or budget_snapshot.active
+                or budget_snapshot.max_calls != self._config.max_tool_calls
+                or evidence_snapshot.request_id
+                != authorization.context.request_id
+                or evidence_snapshot.records
+                or evidence_snapshot.omitted_attempts != 0
+            ):
+                raise AgentException(AgentErrorCode.INTERNAL_ERROR)
+        
+        self._budget = budget
+        self._evidence = evidence
+        
+    @property
+    def execution_budget(self) -> ToolExecutionBudget:
+        """Return this validator's canonical request-scoped budget."""
+        return self._budget
 
-        self._evidence = ToolExecutionEvidence(
-            authorization=authorization, max_calls=self._budget.max_calls,
-        )
+    @property
+    def execution_evidence(self) -> ToolExecutionEvidence:
+        """Return this validator's canonical request-scoped evidence ledger."""
+        return self._evidence
 
     def evidence_snapshot(self, *, context: AgentExecutionContext) -> ToolEvidenceSnapshot:
         """Backend-only evidence for the original authenticated request."""

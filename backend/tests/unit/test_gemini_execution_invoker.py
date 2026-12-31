@@ -14,12 +14,7 @@ from app.agents.orchestration.gemini_invoker import (
     ExecutionLLMInvoker,
 )
 from app.agents.tools.tool_authorization import ToolAuthorization
-from app.agents.tools.tool_execution_budget import (
-    ToolExecutionBudget,
-)
-from app.agents.tools.tool_execution_evidence import (
-    ToolExecutionEvidence,
-)
+from app.agents.tools.secure_tool_executor import SecureToolExecutor
 from app.models import User, UserRole
 from app.schemas.agent_error import (
     AgentErrorCode,
@@ -76,7 +71,7 @@ def execution_state():
 
     deadline = ExecutionDeadline(90)
 
-    tool_budget = ToolExecutionBudget(
+    tool_executor = SecureToolExecutor(
         authorization=authorization,
         check_deadline=deadline.ensure_active,
     )
@@ -87,11 +82,9 @@ def execution_state():
         message="Hello",
         deadline=deadline,
         llm_budget=LLMCallBudget(max_calls=6),
-        tool_budget=tool_budget,
-        evidence=ToolExecutionEvidence(
-            authorization=authorization,
-            max_calls=tool_budget.max_calls,
-        ),
+        tool_budget=tool_executor.execution_budget,
+        evidence=tool_executor.execution_evidence,
+        tool_executor=tool_executor,
     )
 
     state.start()
@@ -170,20 +163,20 @@ def test_invocation_rejected_before_execution_starts(
     state = execution_state
 
     # Create a fresh state with INITIALIZED status.
+    deadline = ExecutionDeadline(90)
+    tool_executor = SecureToolExecutor(
+        authorization=state.authorization,
+        check_deadline=deadline.ensure_active,
+    )
     state = AgentExecutionState(
         authorization=state.authorization,
         claim_generation=2,
         message="Another request",
-        deadline=ExecutionDeadline(90),
+        deadline=deadline,
         llm_budget=LLMCallBudget(max_calls=6),
-        tool_budget=ToolExecutionBudget(
-            authorization=state.authorization,
-            check_deadline=lambda: None,
-        ),
-        evidence=ToolExecutionEvidence(
-            authorization=state.authorization,
-            max_calls=5,
-        ),
+        tool_budget=tool_executor.execution_budget,
+        evidence=tool_executor.execution_evidence,
+        tool_executor=tool_executor,
     )
 
     with pytest.raises(AgentException) as error:

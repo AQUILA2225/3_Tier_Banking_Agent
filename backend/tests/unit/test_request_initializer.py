@@ -1,4 +1,3 @@
-
 """Unit tests for trusted agent request initialization."""
 
 from datetime import datetime, timedelta, timezone
@@ -350,7 +349,7 @@ def test_initialization_failure_releases_claim(
     initializer, customer, conversation_id, claim
 ):
     with patch(
-        f"{MODULE}.ToolExecutionEvidence",
+        f"{MODULE}.SecureToolExecutor",
         side_effect=RuntimeError("Initialization failure"),
     ):
         with pytest.raises(AgentException):
@@ -396,7 +395,7 @@ def test_release_failure_is_safe(
     )
 
     with patch(
-        f"{MODULE}.ToolExecutionEvidence",
+        f"{MODULE}.SecureToolExecutor",
         side_effect=RuntimeError("Initialization failure"),
     ):
         with pytest.raises(AgentException) as error:
@@ -486,8 +485,25 @@ def test_independent_execution_objects(
     assert first.llm_budget is not second.llm_budget
     assert first.tool_budget is not second.tool_budget
     assert first.evidence is not second.evidence
+    assert first.tool_executor is not second.tool_executor
 
     first.llm_budget.consume()
 
     assert first.llm_budget.used_calls == 1
     assert second.llm_budget.used_calls == 0
+
+
+def test_executor_owns_request_resources(initializer, customer):
+    state = initializer.initialize(
+        authenticated_user=customer,
+        request=ChatRequest(message="Show my accounts"),
+    )
+    assert state.tool_executor.context is state.context
+    assert state.tool_executor.execution_budget is state.tool_budget
+    assert state.tool_executor.execution_evidence is state.evidence
+    assert state.tool_executor.owns_execution_resources(
+        authorization=state.authorization,
+        tool_budget=state.tool_budget,
+        evidence=state.evidence,
+    )
+    assert not state.tool_executor.execution_pending

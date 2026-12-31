@@ -1,4 +1,3 @@
-
 """Trusted request initialization for agent orchestration."""
 
 import logging
@@ -11,10 +10,8 @@ from app.agents.execution_state import AgentExecutionState
 from app.agents.llm.deadline import ExecutionDeadline
 from app.agents.llm.retry_policy import LLMCallBudget
 from app.agents.tools.tool_authorization import ToolAuthorization
-from app.agents.tools.tool_execution_budget import ToolExecutionBudget
-from app.agents.tools.tool_execution_evidence import ToolExecutionEvidence
+from app.agents.tools.secure_tool_executor import SecureToolExecutor
 from app.core.config import Settings
-from app.guardrails.config import DEFAULT_GUARDRAIL_CONFIG
 from app.models.user import User
 from app.schemas.agent_chat import ChatRequest
 from app.schemas.agent_error import AgentErrorCode, AgentException
@@ -138,15 +135,9 @@ class AgentRequestInitializer:
                 conversation_owner_id=user_id,
             )
 
-            tool_budget = ToolExecutionBudget(
+            tool_executor = SecureToolExecutor(
                 authorization=authorization,
                 check_deadline=deadline.ensure_active,
-                config=DEFAULT_GUARDRAIL_CONFIG,
-            )
-
-            evidence = ToolExecutionEvidence(
-                authorization=authorization,
-                max_calls=tool_budget.max_calls,
             )
 
             state = AgentExecutionState(
@@ -155,8 +146,9 @@ class AgentRequestInitializer:
                 message=request.message,
                 deadline=deadline,
                 llm_budget=llm_budget,
-                tool_budget=tool_budget,
-                evidence=evidence,
+                tool_budget=tool_executor.execution_budget,
+                evidence=tool_executor.execution_evidence,
+                tool_executor=tool_executor,
             )
 
             if self.db.in_transaction():

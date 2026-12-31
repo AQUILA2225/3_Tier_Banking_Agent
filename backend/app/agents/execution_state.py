@@ -8,6 +8,7 @@ from pydantic import TypeAdapter, ValidationError
 
 from app.agents.llm.deadline import ExecutionDeadline
 from app.agents.llm.retry_policy import LLMCallBudget
+from app.agents.tools.secure_tool_executor import SecureToolExecutor
 from app.agents.tools.tool_authorization import ToolAuthorization
 from app.agents.tools.tool_execution_budget import ToolExecutionBudget
 from app.agents.tools.tool_execution_evidence import (
@@ -37,8 +38,8 @@ class ExecutionStatus(str, Enum):
 class AgentExecutionState:
     """Internal state, never constructed from model payloads.
 
-    Budget and evidence objects must belong to the same
-    request and be supplied by the trusted orchestrator.
+    The authorization, executor, budget and evidence objects must
+    belong to the same authenticated request.
     """
 
     authorization: ToolAuthorization
@@ -49,6 +50,7 @@ class AgentExecutionState:
     llm_budget: LLMCallBudget
     tool_budget: ToolExecutionBudget
     evidence: ToolExecutionEvidence
+    tool_executor: SecureToolExecutor
 
     _status: ExecutionStatus = field(
         default=ExecutionStatus.INITIALIZED,
@@ -98,6 +100,14 @@ class AgentExecutionState:
             or type(self.llm_budget) is not LLMCallBudget
             or type(self.tool_budget) is not ToolExecutionBudget
             or type(self.evidence) is not ToolExecutionEvidence
+            or type(self.tool_executor) is not SecureToolExecutor
+        ):
+            raise AgentException(AgentErrorCode.INTERNAL_ERROR)
+
+        if not self.tool_executor.owns_execution_resources(
+            authorization=self.authorization,
+            tool_budget=self.tool_budget,
+            evidence=self.evidence,
         ):
             raise AgentException(AgentErrorCode.INTERNAL_ERROR)
 
@@ -112,6 +122,7 @@ class AgentExecutionState:
             or self.llm_budget.used_calls != 0
             or self.tool_budget.used_calls != 0
             or self.tool_budget.snapshot().active
+            or self.tool_executor.execution_pending
         ):
             raise AgentException(AgentErrorCode.INTERNAL_ERROR)
 
@@ -138,7 +149,9 @@ class AgentExecutionState:
         return self._reconciliation_required
 
     def evidence_snapshot(self) -> ToolEvidenceSnapshot:
-        return self.evidence.snapshot(context=self.context)
+        return self.evidence.snapshot(
+            context=self.context
+        )
 
     def _require_status(
         self,
@@ -198,7 +211,7 @@ class AgentExecutionState:
         self,
         output: AgentOutput,
     ) -> None:
-        """Store structured output, not an approved response."""
+        """Store structured output without approving a final response."""
 
         self._require_status(ExecutionStatus.RUNNING)
 
@@ -206,6 +219,9 @@ class AgentExecutionState:
             raise AgentException(AgentErrorCode.INTERNAL_ERROR)
 
         if self.tool_budget.snapshot().active:
+            raise AgentException(AgentErrorCode.INTERNAL_ERROR)
+
+        if self.tool_executor.execution_pending:
             raise AgentException(AgentErrorCode.INTERNAL_ERROR)
 
         if type(output) is not AgentOutput:
@@ -231,11 +247,15 @@ class AgentExecutionState:
             deepcopy(validated),
         )
 
-        object.__setattr__(
-            self,
-            "_status",
-            ExecutionStatus.OUTPUT_READY,
-        )
+        # A tool proposal is not a final response.
+        # Keep the state RUNNING so the orchestration loop
+        # can execute the proposed tool in the next step.
+        if validated.tool_call is None:
+            object.__setattr__(
+                self,
+                "_status",
+                ExecutionStatus.OUTPUT_READY,
+            )
 
     def mark_reconciliation_required(self) -> None:
         """Conservatively retain unresolved execution status."""

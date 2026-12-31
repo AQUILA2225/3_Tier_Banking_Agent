@@ -10,8 +10,7 @@ from app.agents.execution_state import (
 from app.agents.llm.deadline import ExecutionDeadline
 from app.agents.llm.retry_policy import LLMCallBudget
 from app.agents.tools.tool_authorization import ToolAuthorization
-from app.agents.tools.tool_execution_budget import ToolExecutionBudget
-from app.agents.tools.tool_execution_evidence import ToolExecutionEvidence
+from app.agents.tools.secure_tool_executor import SecureToolExecutor
 from app.models import User, UserRole
 from app.schemas.agent_error import AgentException
 from app.schemas.agent_output import (
@@ -48,16 +47,9 @@ def make_state():
 
     deadline = ExecutionDeadline(90)
 
-    # Test-only deadline adapter.
-    # Production wiring is implemented separately.
-    tool_budget = ToolExecutionBudget(
+    tool_executor = SecureToolExecutor(
         authorization=authorization,
-        check_deadline=lambda: None,
-    )
-
-    evidence = ToolExecutionEvidence(
-        authorization=authorization,
-        max_calls=tool_budget.max_calls,
+        check_deadline=deadline.ensure_active,
     )
 
     return AgentExecutionState(
@@ -66,15 +58,14 @@ def make_state():
         message="Show my accounts",
         deadline=deadline,
         llm_budget=LLMCallBudget(6),
-        tool_budget=tool_budget,
-        evidence=evidence,
+        tool_budget=tool_executor.execution_budget,
+        evidence=tool_executor.execution_evidence,
+        tool_executor=tool_executor,
     )
-
 
 @pytest.fixture
 def state():
     return make_state()
-
 
 @pytest.fixture
 def output():
@@ -119,6 +110,7 @@ def test_request_isolation(state):
     assert state.llm_budget is not other.llm_budget
     assert state.tool_budget is not other.tool_budget
     assert state.evidence is not other.evidence
+    assert state.tool_executor is not other.tool_executor
 
     state.llm_budget.consume()
 
@@ -167,6 +159,7 @@ def test_invalid_message(state, message):
         "llm_budget",
         "tool_budget",
         "evidence",
+        "tool_executor",
     ],
 )
 def test_invalid_dependencies(state, field_name):
@@ -407,3 +400,21 @@ def test_evidence_snapshot(state):
     assert snapshot.request_id == state.context.request_id
     assert snapshot.records == ()
     assert snapshot.omitted_attempts == 0
+
+
+def test_executor_resource_identity(state):
+    assert state.tool_executor.context is state.context
+    assert state.tool_executor.execution_budget is state.tool_budget
+    assert state.tool_executor.execution_evidence is state.evidence
+
+
+def test_foreign_executor_rejected(state):
+    other = make_state()
+    with pytest.raises(AgentException):
+        replace(state, tool_executor=other.tool_executor)
+
+
+def test_foreign_budget_rejected(state):
+    other = make_state()
+    with pytest.raises(AgentException):
+        replace(state, tool_budget=other.tool_budget)
